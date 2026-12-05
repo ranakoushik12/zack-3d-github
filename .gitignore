@@ -4,3 +4,7 @@ out
 *.mp4
 *.png
 public/audio/*.mp3
+public/sfx/*.wav
+public/music/*.wav
+photoreal-3d-explainer-shorts/
+

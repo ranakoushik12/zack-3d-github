@@ -72,6 +72,9 @@ jobs:
           echo "crf=$CRF" >> "$GITHUB_OUTPUT"
           echo "Rendering short: $SHORT_ID (CRF $CRF)"
 
+      - name: Generate default SFX & music bed
+        run: python3 scripts/gen_sfx.py
+
       - name: Generate voiceover & exact word timings
         id: tts
         run: |

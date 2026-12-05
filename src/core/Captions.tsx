@@ -1,20 +1,98 @@
-import React from "react";
+import React, { useMemo } from "react";
 import { AbsoluteFill, useCurrentFrame, useVideoConfig } from "remotion";
-import type { WordTiming } from "./types";
+import type { CaptionPhrase, WordTiming } from "./types";
 
 interface CaptionsProps {
-  words: WordTiming[];
+  words?: WordTiming[];
+  phrases?: CaptionPhrase[];
   chunkSize?: number;
+  variant?: "plain" | "karaoke";
 }
 
-export const Captions: React.FC<CaptionsProps> = ({ words, chunkSize = 4 }) => {
+function buildPhrases(words: WordTiming[], maxWords = 3): CaptionPhrase[] {
+  if (!words.length) return [];
+  const out: CaptionPhrase[] = [];
+  let buf: WordTiming[] = [];
+
+  for (let i = 0; i < words.length; i++) {
+    const w = words[i];
+    buf.push(w);
+    const endsPunct = /[.,!?;:]$/.test(w.word);
+    const nextW = words[i + 1];
+    const longGap = nextW ? nextW.start - w.end > 0.32 : false;
+
+    if (buf.length >= maxWords || endsPunct || longGap || i === words.length - 1) {
+      out.push({
+        start: buf[0].start,
+        end: nextW ? nextW.start : buf[buf.length - 1].end + 0.5,
+        text: buf.map((item) => item.word).join(" "),
+      });
+      buf = [];
+    }
+  }
+  return out;
+}
+
+export const Captions: React.FC<CaptionsProps> = ({
+  words = [],
+  phrases,
+  chunkSize = 4,
+  variant = "plain",
+}) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const t = frame / fps;
 
+  const autoPhrases = useMemo(
+    () => (phrases && phrases.length ? phrases : buildPhrases(words, 3)),
+    [phrases, words]
+  );
+
+  if (variant === "plain") {
+    if (!autoPhrases.length) return null;
+
+    let active: CaptionPhrase | null = null;
+    for (const p of autoPhrases) {
+      if (t >= p.start && t < p.end) {
+        active = p;
+        break;
+      }
+    }
+    if (!active && t >= autoPhrases[autoPhrases.length - 1].start) {
+      const last = autoPhrases[autoPhrases.length - 1];
+      if (t <= last.end + 0.35) active = last;
+    }
+    if (!active) return null;
+
+    return (
+      <AbsoluteFill style={{ pointerEvents: "none" }}>
+        <div
+          style={{
+            position: "absolute",
+            top: "78%",
+            left: "50%",
+            transform: "translate(-50%, -50%)",
+            maxWidth: "92%",
+            textAlign: "center",
+            whiteSpace: "nowrap",
+            fontFamily: "Tahoma, Verdana, 'DejaVu Sans', sans-serif",
+            fontWeight: 700,
+            fontSize: 64,
+            lineHeight: 1.1,
+            color: "#FFFFFF",
+            WebkitTextStroke: "10px #000000",
+            paintOrder: "stroke fill",
+            textShadow: "2px 3px 6px rgba(0, 0, 0, 0.75)",
+          }}
+        >
+          {active.text}
+        </div>
+      </AbsoluteFill>
+    );
+  }
+
   if (!words.length) return null;
 
-  // Group words into short punchy 3-4 word bursts
   const chunks: WordTiming[][] = [];
   for (let i = 0; i < words.length; i += chunkSize) {
     chunks.push(words.slice(i, i + chunkSize));
