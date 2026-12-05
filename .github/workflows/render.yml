@@ -1,0 +1,110 @@
+name: Render Zack 3D Short
+
+on:
+  workflow_dispatch:
+    inputs:
+      short_id:
+        description: "Composition / folder name under src/shorts/"
+        required: true
+        default: "ear-pop"
+      crf:
+        description: "Video quality CRF (lower = higher quality, 18-26)"
+        required: false
+        default: "22"
+  push:
+    branches:
+      - main
+    paths:
+      - "src/shorts/**"
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 10
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install system deps for FFmpeg & Headless Chrome WebGL
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            ffmpeg libnss3 libatk1.0-0 libatk-bridge2.0-0 libcups2 libdrm2 \
+            libxkbcommon0 libxcomposite1 libxdamage1 libxfixes3 libxrandr2 \
+            libgbm1 libpangocairo-1.0-0 libpango-1.0-0 libgl1 libegl1 \
+            libgl1-mesa-dri mesa-vulkan-drivers
+          sudo apt-get install -y libasound2t64 || sudo apt-get install -y libasound2
+
+      - name: Install Node dependencies
+        run: pnpm install --no-frozen-lockfile
+
+      - name: Install edge-tts
+        run: pip install --no-cache-dir edge-tts
+
+      - name: Resolve target short ID
+        id: target
+        run: |
+          if [ -n "${{ github.event.inputs.short_id }}" ]; then
+            SHORT_ID="${{ github.event.inputs.short_id }}"
+          else
+            CHANGED=$(git diff --name-only HEAD~1 HEAD -- src/shorts/ 2>/dev/null | head -n 1 | cut -d'/' -f3 || true)
+            SHORT_ID="${CHANGED:-ear-pop}"
+          fi
+          CRF="${{ github.event.inputs.crf }}"
+          CRF="${CRF:-22}"
+          echo "short_id=$SHORT_ID" >> "$GITHUB_OUTPUT"
+          echo "crf=$CRF" >> "$GITHUB_OUTPUT"
+          echo "Rendering short: $SHORT_ID (CRF $CRF)"
+
+      - name: Generate voiceover & exact word timings
+        id: tts
+        run: |
+          SHORT_ID="${{ steps.target.outputs.short_id }}"
+          if [ -f "src/shorts/${SHORT_ID}/narration.json" ]; then
+            python3 scripts/gen_tts.py "$SHORT_ID"
+            echo "has_audio=true" >> "$GITHUB_OUTPUT"
+          elif [ -f "public/audio/${SHORT_ID}.mp3" ]; then
+            echo "has_audio=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "has_audio=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Typecheck
+        run: pnpm typecheck
+
+      - name: Ensure Remotion Headless Chrome
+        run: npx remotion browser ensure
+
+      - name: Render 1080x1920 3D Short
+        run: |
+          mkdir -p out
+          SHORT_ID="${{ steps.target.outputs.short_id }}"
+          CRF="${{ steps.target.outputs.crf }}"
+          HAS_AUDIO="${{ steps.tts.outputs.has_audio }}"
+          npx remotion render "$SHORT_ID" "out/${SHORT_ID}.mp4" \
+            --crf="$CRF" \
+            --gl=angle \
+            --props="{\"hasAudio\":${HAS_AUDIO}}"
+
+      - name: Upload rendered MP4
+        uses: actions/upload-artifact@v4
+        with:
+          name: short-${{ steps.target.outputs.short_id }}
+          path: out/${{ steps.target.outputs.short_id }}.mp4
+          retention-days: 14

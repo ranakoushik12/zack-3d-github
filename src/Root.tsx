@@ -1,0 +1,19 @@
+import React from "react";
+import { Composition } from "remotion";
+import { EarPopShort, EAR_POP_DURATION_FRAMES } from "./shorts/ear-pop/Short";
+
+export const RemotionRoot: React.FC = () => {
+  return (
+    <>
+      <Composition
+        id="ear-pop"
+        component={EarPopShort}
+        durationInFrames={EAR_POP_DURATION_FRAMES}
+        fps={30}
+        width={1080}
+        height={1920}
+        defaultProps={{ hasAudio: false }}
+      />
+    </>
+  );
+};

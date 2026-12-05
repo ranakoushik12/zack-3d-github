@@ -1,0 +1,26 @@
+{
+  "voice": "en-US-AndrewNeural",
+  "rate": "+8%",
+  "beats": [
+    {
+      "id": "hook",
+      "text": "Ever wondered why your ears suddenly pop on an airplane?"
+    },
+    {
+      "id": "cabin",
+      "text": "As the plane climbs higher, the air pressure outside drops fast."
+    },
+    {
+      "id": "eardrum",
+      "text": "Air trapped behind your eardrum pushes outward like a tight balloon."
+    },
+    {
+      "id": "tube",
+      "text": "When you swallow or yawn, a tiny tube opens inside your throat."
+    },
+    {
+      "id": "pop",
+      "text": "The trapped pressure rushes out, making that loud pop, and that is why you felt it."
+    }
+  ]
+}
