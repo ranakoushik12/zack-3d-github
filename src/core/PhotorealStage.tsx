@@ -32,7 +32,8 @@ const ProceduralIBL: React.FC<{ intensity: number; exposure: number }> = ({
   const { gl, scene } = useThree();
 
   useEffect(() => {
-    gl.toneMapping = THREE.AgXToneMapping;
+    // EffectComposer handles final tone mapping; disable WebGLRenderer toneMapping to prevent double washout.
+    gl.toneMapping = THREE.NoToneMapping;
     gl.toneMappingExposure = exposure;
     gl.shadowMap.enabled = true;
     gl.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -86,8 +87,8 @@ const Starfield: React.FC<{ count?: number }> = ({ count = 900 }) => {
 export const PhotorealStage: React.FC<PhotorealStageProps> = ({
   preset = "studio_brand",
   wallColor = BRAND_COLORS.terracottaWall,
-  exposure = 1.05,
-  environmentIntensity = 1.15,
+  exposure = 1.0,
+  environmentIntensity = 0.58,
   hdriFile,
   sunPosition = [4.5, 8.0, 5.5],
   sunIntensity = 2.1,
@@ -129,7 +130,7 @@ export const PhotorealStage: React.FC<PhotorealStageProps> = ({
   return (
     <>
       <color attach="background" args={[bgHex]} />
-      {!isSpace && <fog attach="fog" args={[bgHex, 14, 34]} />}
+      {!isSpace && <fog attach="fog" args={[bgHex, 24, 54]} />}
 
       {hdriFile ? (
         <Environment files={staticFile(hdriFile)} environmentIntensity={environmentIntensity} />
@@ -137,15 +138,15 @@ export const PhotorealStage: React.FC<PhotorealStageProps> = ({
         <ProceduralIBL intensity={environmentIntensity} exposure={exposure} />
       )}
 
-      {/* High-key commercial key light + soft fill */}
-      <ambientLight intensity={isSpace ? 0.14 : 0.32} color="#FFF8F0" />
+      {/* Commercial key light + subtle warm fill for crisp contrast */}
+      <ambientLight intensity={isSpace ? 0.1 : 0.1} color="#FFF8F0" />
       <directionalLight
         position={sunPosition}
         intensity={isSpace ? 2.6 : sunIntensity}
         color="#FFF9F2"
         castShadow
-        shadow-mapSize-width={2048}
-        shadow-mapSize-height={2048}
+        shadow-mapSize-width={1024}
+        shadow-mapSize-height={1024}
         shadow-camera-near={0.5}
         shadow-camera-far={28}
         shadow-camera-left={-7}

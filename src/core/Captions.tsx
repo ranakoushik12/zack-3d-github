@@ -9,13 +9,44 @@ interface CaptionsProps {
   variant?: "plain" | "karaoke";
 }
 
-function buildPhrases(words: WordTiming[], maxWords = 3): CaptionPhrase[] {
+function normalizeWords(rawWords: WordTiming[]): WordTiming[] {
+  const flat: WordTiming[] = [];
+  for (const w of rawWords) {
+    const parts = w.word.trim().split(/\s+/).filter(Boolean);
+    if (parts.length <= 1) {
+      if (parts[0]) flat.push({ word: parts[0], start: w.start, end: w.end });
+      continue;
+    }
+    const dur = Math.max(0.06, w.end - w.start);
+    const totalChars = Math.max(1, parts.reduce((acc, p) => acc + p.length, 0));
+    let cursor = w.start;
+    for (const p of parts) {
+      const partDur = dur * (p.length / totalChars);
+      flat.push({ word: p, start: cursor, end: cursor + partDur });
+      cursor += partDur;
+    }
+  }
+  return flat;
+}
+
+function buildPhrases(rawWords: WordTiming[], maxWords = 3, maxChars = 19): CaptionPhrase[] {
+  const words = normalizeWords(rawWords);
   if (!words.length) return [];
   const out: CaptionPhrase[] = [];
   let buf: WordTiming[] = [];
 
   for (let i = 0; i < words.length; i++) {
     const w = words[i];
+    const candLen = buf.map((x) => x.word).concat(w.word).join(" ").length;
+    if (buf.length > 0 && candLen > maxChars) {
+      out.push({
+        start: buf[0].start,
+        end: w.start,
+        text: buf.map((item) => item.word).join(" "),
+      });
+      buf = [];
+    }
+
     buf.push(w);
     const endsPunct = /[.,!?;:]$/.test(w.word);
     const nextW = words[i + 1];

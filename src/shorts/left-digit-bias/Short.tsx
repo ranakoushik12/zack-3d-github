@@ -26,6 +26,26 @@ export const LEFT_DIGIT_DURATION_FRAMES = Math.max(
   Math.ceil((wordsData.durationSec + 0.65) * 30)
 );
 
+function flattenWords(rawWords: WordTiming[]): WordTiming[] {
+  const flat: WordTiming[] = [];
+  for (const w of rawWords) {
+    const parts = w.word.trim().split(/\s+/).filter(Boolean);
+    if (parts.length <= 1) {
+      if (parts[0]) flat.push(w);
+      continue;
+    }
+    const dur = Math.max(0.06, w.end - w.start);
+    const totalChars = Math.max(1, parts.reduce((acc, p) => acc + p.length, 0));
+    let cursor = w.start;
+    for (const p of parts) {
+      const partDur = dur * (p.length / totalChars);
+      flat.push({ word: p, start: cursor, end: cursor + partDur });
+      cursor += partDur;
+    }
+  }
+  return flat;
+}
+
 function findWordStart(
   words: WordTiming[],
   needle: string,
@@ -58,15 +78,15 @@ const FinnochiBag: React.FC<{ position?: Vec3; rotationY?: number; scale?: numbe
     <group position={position} rotation={[0, rotationY, 0]} scale={scale}>
       <mesh position={[0, 0.16, 0]} castShadow receiveShadow>
         <boxGeometry args={[0.24, 0.3, 0.12]} />
-        <meshStandardMaterial color={BRAND_COLORS.terracotta} roughness={0.65} />
+        <meshStandardMaterial color={BRAND_COLORS.terracotta} roughness={0.62} />
       </mesh>
       <mesh position={[0, 0.17, 0.062]}>
         <planeGeometry args={[0.19, 0.048]} />
-        <meshStandardMaterial map={tex} roughness={0.5} />
+        <meshStandardMaterial map={tex} roughness={0.48} />
       </mesh>
       <mesh position={[0, 0.32, 0]}>
         <torusGeometry args={[0.055, 0.008, 8, 18, Math.PI]} />
-        <meshStandardMaterial color={BRAND_COLORS.cream} roughness={0.7} />
+        <meshStandardMaterial color={BRAND_COLORS.cream} roughness={0.65} />
       </mesh>
     </group>
   );
@@ -90,12 +110,10 @@ const ClothingRack: React.FC<{ position?: Vec3; rotationY?: number }> = ({
 
   return (
     <group position={position} rotation={[0, rotationY, 0]}>
-      {/* Base */}
       <mesh position={[0, 0.06, 0]} castShadow receiveShadow>
         <boxGeometry args={[2.3, 0.12, 0.56]} />
         <meshStandardMaterial map={wood.map} roughness={0.55} />
       </mesh>
-      {/* Uprights + rail */}
       {[-1.05, 1.05].map((x, i) => (
         <mesh key={i} position={[x, 0.92, 0]} castShadow>
           <cylinderGeometry args={[0.032, 0.032, 1.72, 12]} />
@@ -106,7 +124,6 @@ const ClothingRack: React.FC<{ position?: Vec3; rotationY?: number }> = ({
         <cylinderGeometry args={[0.025, 0.025, 2.15, 12]} />
         <meshStandardMaterial color="#D4D4D8" metalness={0.85} roughness={0.2} />
       </mesh>
-      {/* Hanging shirts */}
       {shirtColors.map((col, idx) => (
         <group key={idx} position={[-0.72 + idx * 0.36, 1.36, 0]}>
           <mesh position={[0, 0.27, 0]}>
@@ -142,12 +159,10 @@ const CheckoutCounter: React.FC<{ position?: Vec3; totalText?: string }> = ({
         <boxGeometry args={[2.18, 0.06, 0.84]} />
         <meshStandardMaterial color={BRAND_COLORS.cream} roughness={0.38} />
       </mesh>
-      {/* Cash register base */}
       <mesh position={[0, 1.12, 0]} castShadow>
         <boxGeometry args={[0.56, 0.22, 0.42]} />
         <meshStandardMaterial color="#D6D3D1" roughness={0.4} metalness={0.2} />
       </mesh>
-      {/* Register screen */}
       <ScreenProp
         position={[0, 1.44, 0.04]}
         topLabel={`${BRAND_NAME} POS`}
@@ -166,22 +181,19 @@ const POVHandsWithTag: React.FC<{
   shirtColor?: string;
 }> = ({ price, oldPrice, shirtColor = BRAND_COLORS.charcoal }) => {
   const frame = useCurrentFrame();
-  const sway = Math.sin(frame * 0.14) * 0.025;
+  const sway = Math.sin(frame * 0.14) * 0.02;
 
   return (
-    <group position={[0, 1.05, 0.55]} rotation={[0.12, sway, 0]}>
-      {/* Folded shirt gripped by hands */}
+    <group position={[0, 1.05, 0.55]} rotation={[0.1, sway, 0]}>
       <mesh position={[-0.14, 0.05, 0]} rotation={[0.2, 0.18, 0.06]} castShadow>
         <boxGeometry args={[0.42, 0.36, 0.1]} />
         <meshStandardMaterial color={shirtColor} roughness={0.82} />
       </mesh>
-      {/* Left hand & forearm */}
-      <mesh position={[-0.36, -0.22, 0.14]} rotation={[0.75, 0, -0.35]} castShadow>
+      <mesh position={[-0.32, -0.22, 0.14]} rotation={[0.75, 0, -0.35]} castShadow>
         <capsuleGeometry args={[0.045, 0.34, 8, 12]} />
         <meshStandardMaterial color="#E5B293" roughness={0.55} />
       </mesh>
-      {/* Right hand pinching tag */}
-      <mesh position={[0.26, -0.22, 0.24]} rotation={[0.85, 0, 0.4]} castShadow>
+      <mesh position={[0.24, -0.22, 0.24]} rotation={[0.85, 0, 0.4]} castShadow>
         <capsuleGeometry args={[0.042, 0.32, 8, 12]} />
         <meshStandardMaterial color="#E5B293" roughness={0.55} />
       </mesh>
@@ -189,9 +201,9 @@ const POVHandsWithTag: React.FC<{
         price={price}
         oldPrice={oldPrice}
         subtitle="CLASSIC TEE"
-        position={[0.15, 0.02, 0.16]}
-        rotation={[0.08, -0.2, -0.06]}
-        scale={0.95}
+        position={[0.1, 0.02, 0.16]}
+        rotation={[0.08, -0.15, -0.05]}
+        scale={0.9}
       />
     </group>
   );
@@ -212,53 +224,54 @@ export const LeftDigitBiasShort: React.FC<{ hasAudio?: boolean }> = ({ hasAudio 
   const frame = useCurrentFrame();
 
   const { shots, transitions, sfxCues } = useMemo(() => {
-    const w = wordsData.words;
+    const w = flattenWords(wordsData.words);
     const totalSec = durationInFrames / fps;
 
-    const tTag = findWordStart(w, "tag", 4, 2.75);
-    const tNine = findWordStart(w, "$9.99", tTag.idx, 3.85);
-    const tBrain = findWordStart(w, "your", tNine.idx, 5.3);
-    const tLeft = findWordStart(w, "left", tBrain.idx, 6.3);
-    const tLocks = findWordStart(w, "locks", tLeft.idx, 7.8);
-    const tCents = findWordStart(w, "before", tLocks.idx, 9.15);
-    const tResearch = findWordStart(w, "researchers", tCents.idx, 11.2);
-    const tOnly = findWordStart(w, "only", tResearch.idx, 13.0);
-    const tDrops = findWordStart(w, "first", tOnly.idx, 14.3);
-    const tCut = findWordStart(w, "cut", tDrops.idx, 16.1);
-    const t359 = findWordStart(w, "$3.59", tCut.idx, 17.4);
-    const tNobody = findWordStart(w, "nobody", t359.idx, 18.8);
-    const tThree = findWordStart(w, "three", tNobody.idx, 20.4);
-    const tDrop = findWordStart(w, "drop", tThree.idx, 22.3);
-    const tBuy = findWordStart(w, "suddenly", tDrop.idx, 24.6);
-    const tStores = findWordStart(w, "so", tBuy.idx, 26.6);
-    const tHack = findWordStart(w, "hacking", tStores.idx, 29.4);
+    const tShirt = findWordStart(w, "buy", 2, 0.9);
+    const tNine = findWordStart(w, "tag", tShirt.idx, 2.9);
+    const tBrain = findWordStart(w, "brain", tNine.idx, 5.1);
+    const tLeft = findWordStart(w, "left", tBrain.idx, 6.2);
+    const tLocks = findWordStart(w, "locks", tLeft.idx, 7.6);
+    const tCents = findWordStart(w, "before", tLocks.idx, 8.9);
+    const tResearch = findWordStart(w, "researchers", tCents.idx, 10.9);
+    const tOnly = findWordStart(w, "only", tResearch.idx, 12.6);
+    const tDrops = findWordStart(w, "first", tOnly.idx, 13.9);
+    const tCut = findWordStart(w, "cut", tDrops.idx, 15.6);
+    const t359 = findWordStart(w, "3.59", tCut.idx, 17.1);
+    const tNobody = findWordStart(w, "nobody", t359.idx, 18.4);
+    const tThree = findWordStart(w, "three", tNobody.idx, 19.9);
+    const tDrop = findWordStart(w, "drop", tThree.idx, 21.7);
+    const tBuy = findWordStart(w, "suddenly", tDrop.idx, 23.6);
+    const tStores = findWordStart(w, "stores", tBuy.idx, 25.5);
+    const tHack = findWordStart(w, "hacking", tStores.idx, 27.6);
+    const tOutro = findWordStart(w, "first", tHack.idx, 29.2);
 
     const marks = [
-      { id: "hook_rack", sec: 0, stage: "store_interior" as StagePreset, dof: "portrait" as DofPreset, dofTarget: [0, 1.38, 0] as Vec3, whip: "right" as const },
-      { id: "pov_10", sec: Math.max(1.1, tTag.sec - 1.35), stage: "store_interior" as StagePreset, dof: "macro" as DofPreset, dofTarget: [0.15, 1.07, 0.7] as Vec3 },
-      { id: "macro_999", sec: tNine.sec - 0.15, stage: "store_interior" as StagePreset, dof: "macro" as DofPreset, dofTarget: [0, 1.25, 0] as Vec3, whip: "left" as const },
-      { id: "cu_squint", sec: tBrain.sec, stage: "store_interior" as StagePreset, dof: "portrait" as DofPreset, dofTarget: [0, 1.56, 0] as Vec3 },
+      { id: "hook_rack", sec: 0, stage: "store_interior" as StagePreset, dof: "portrait" as DofPreset, dofTarget: [0, 1.4, 0] as Vec3, whip: "right" as const },
+      { id: "pov_10", sec: tShirt.sec, stage: "store_interior" as StagePreset, dof: "macro" as DofPreset, dofTarget: [0.1, 1.07, 0.7] as Vec3 },
+      { id: "macro_999", sec: tNine.sec, stage: "store_interior" as StagePreset, dof: "macro" as DofPreset, dofTarget: [0, 1.25, 0] as Vec3, whip: "left" as const },
+      { id: "cu_squint", sec: tBrain.sec - 0.25, stage: "store_interior" as StagePreset, dof: "portrait" as DofPreset, dofTarget: [0, 1.56, 0] as Vec3 },
       { id: "left_to_right", sec: tLeft.sec, stage: "studio_brand" as StagePreset, dof: "wide" as DofPreset, dofTarget: [0, 1.4, 0] as Vec3 },
-      { id: "xray_lock", sec: tLocks.sec, stage: "studio_brand" as StagePreset, dof: "portrait" as DofPreset, dofTarget: [-0.25, 1.4, 0] as Vec3 },
-      { id: "focus_9_cents", sec: tCents.sec, stage: "studio_brand" as StagePreset, dof: "macro" as DofPreset, dofTarget: [-0.45, 1.4, 0.35] as Vec3, whip: "right" as const },
-      { id: "presenter", sec: tResearch.sec, stage: "store_interior" as StagePreset, dof: "portrait" as DofPreset, dofTarget: [0, 1.42, 0] as Vec3 },
+      { id: "xray_lock", sec: tLocks.sec, stage: "studio_brand" as StagePreset, dof: "portrait" as DofPreset, dofTarget: [-0.2, 1.65, 0] as Vec3 },
+      { id: "focus_9_cents", sec: tCents.sec, stage: "studio_brand" as StagePreset, dof: "macro" as DofPreset, dofTarget: [-0.22, 1.4, 0.35] as Vec3, whip: "right" as const },
+      { id: "presenter", sec: tResearch.sec - 0.25, stage: "store_interior" as StagePreset, dof: "portrait" as DofPreset, dofTarget: [0, 1.42, 0] as Vec3 },
       { id: "only_works", sec: tOnly.sec, stage: "studio_brand" as StagePreset, dof: "wide" as DofPreset, dofTarget: [0, 1.4, 0] as Vec3, whip: "down" as const },
-      { id: "digit_drops", sec: tDrops.sec, stage: "studio_brand" as StagePreset, dof: "macro" as DofPreset, dofTarget: [-0.35, 1.4, 0.2] as Vec3, whip: "right" as const },
+      { id: "digit_drops", sec: tDrops.sec, stage: "studio_brand" as StagePreset, dof: "macro" as DofPreset, dofTarget: [-0.14, 1.32, 0.05] as Vec3, whip: "right" as const },
       { id: "cut_360", sec: tCut.sec, stage: "store_interior" as StagePreset, dof: "macro" as DofPreset, dofTarget: [0, 1.25, 0] as Vec3 },
-      { id: "put_back_359", sec: t359.sec + 0.1, stage: "store_interior" as StagePreset, dof: "portrait" as DofPreset, dofTarget: [0, 1.1, 0] as Vec3 },
+      { id: "put_back_359", sec: t359.sec, stage: "store_interior" as StagePreset, dof: "portrait" as DofPreset, dofTarget: [0, 1.3, -0.35] as Vec3 },
       { id: "nobody_cares", sec: tNobody.sec, stage: "store_interior" as StagePreset, dof: "portrait" as DofPreset, dofTarget: [0, 1.42, 0] as Vec3, whip: "left" as const },
-      { id: "three_locked", sec: tThree.sec, stage: "studio_brand" as StagePreset, dof: "macro" as DofPreset, dofTarget: [-0.25, 1.4, 0.2] as Vec3, whip: "right" as const },
-      { id: "poster_299", sec: tDrop.sec, stage: "street_exterior" as StagePreset, dof: "macro" as DofPreset, dofTarget: [0, 1.55, -2.5] as Vec3 },
+      { id: "three_locked", sec: tThree.sec, stage: "studio_brand" as StagePreset, dof: "macro" as DofPreset, dofTarget: [-0.18, 1.4, 0.15] as Vec3, whip: "right" as const },
+      { id: "poster_299", sec: tDrop.sec, stage: "street_exterior" as StagePreset, dof: "macro" as DofPreset, dofTarget: [0, 1.55, -2.94] as Vec3 },
       { id: "crowd_buys", sec: tBuy.sec, stage: "store_interior" as StagePreset, dof: "wide" as DofPreset, dofTarget: [0, 1.25, 0] as Vec3, whip: "right" as const },
-      { id: "register_299", sec: tStores.sec, stage: "store_interior" as StagePreset, dof: "macro" as DofPreset, dofTarget: [0, 1.44, 0.04] as Vec3 },
-      { id: "hacking_bubble", sec: tHack.sec - 0.6, stage: "store_interior" as StagePreset, dof: "portrait" as DofPreset, dofTarget: [0, 1.65, 0] as Vec3 },
-      { id: "outro_street", sec: Math.min(totalSec - 1.3, tHack.sec + 0.7), stage: "street_exterior" as StagePreset, dof: "wide" as DofPreset, dofTarget: [0, 1.35, -0.5] as Vec3 },
+      { id: "register_299", sec: tStores.sec - 0.25, stage: "store_interior" as StagePreset, dof: "macro" as DofPreset, dofTarget: [0, 1.44, 0.04] as Vec3 },
+      { id: "hacking_bubble", sec: tHack.sec, stage: "store_interior" as StagePreset, dof: "portrait" as DofPreset, dofTarget: [0, 1.72, 0] as Vec3 },
+      { id: "outro_street", sec: Math.min(totalSec - 1.35, tOutro.sec), stage: "street_exterior" as StagePreset, dof: "wide" as DofPreset, dofTarget: [0, 1.35, -0.5] as Vec3 },
     ];
 
     const list: ShotSpec[] = [];
     for (let i = 0; i < marks.length; i++) {
-      const startSec = i === 0 ? 0 : Math.max(marks[i].sec, list[i - 1].startSec + 0.55);
-      const nextSec = i < marks.length - 1 ? Math.max(marks[i + 1].sec, startSec + 0.55) : totalSec;
+      const startSec = i === 0 ? 0 : Math.max(marks[i].sec, list[i - 1].startSec + 0.75);
+      const nextSec = i < marks.length - 1 ? Math.max(marks[i + 1].sec, startSec + 0.75) : totalSec;
       list.push({
         id: marks[i].id,
         startSec,
@@ -317,10 +330,10 @@ export const LeftDigitBiasShort: React.FC<{ hasAudio?: boolean }> = ({ hasAudio 
           return (
             <Sequence from={from} durationInFrames={dur} layout="none">
               <CameraRig
-                fromPos={[0.95, 1.52, 2.35]}
-                toPos={[0.42, 1.48, 1.75]}
+                fromPos={[0.85, 1.52, 2.45]}
+                toPos={[0.38, 1.48, 1.9]}
                 fromTarget={[0, 1.38, -0.3]}
-                toTarget={[0.05, 1.4, -0.35]}
+                toTarget={[0.04, 1.4, -0.35]}
                 whipOut={{ dir: "right", frames: 5 }}
               />
               <ClothingRack position={[0.1, 0, -0.75]} />
@@ -342,11 +355,11 @@ export const LeftDigitBiasShort: React.FC<{ hasAudio?: boolean }> = ({ hasAudio 
           return (
             <Sequence from={from} durationInFrames={dur} layout="none">
               <CameraRig
-                fromPos={[0, 1.42, 1.32]}
-                toPos={[0.05, 1.34, 1.18]}
-                fromTarget={[0.08, 1.04, 0.68]}
-                toTarget={[0.14, 1.06, 0.68]}
-                fovFrom={35}
+                fromPos={[0, 1.46, 1.56]}
+                toPos={[0.04, 1.38, 1.42]}
+                fromTarget={[0.05, 1.06, 0.68]}
+                toTarget={[0.1, 1.07, 0.68]}
+                fovFrom={38}
                 handheld={0.004}
               />
               <ClothingRack position={[0, 0, -1.35]} />
@@ -361,11 +374,11 @@ export const LeftDigitBiasShort: React.FC<{ hasAudio?: boolean }> = ({ hasAudio 
           return (
             <Sequence from={from} durationInFrames={dur} layout="none">
               <CameraRig
-                fromPos={[-0.14, 1.28, 1.05]}
-                toPos={[0.08, 1.25, 0.78]}
+                fromPos={[-0.14, 1.28, 1.55]}
+                toPos={[0.08, 1.25, 1.32]}
                 fromTarget={[0, 1.24, 0]}
                 toTarget={[0, 1.24, 0]}
-                fovFrom={30}
+                fovFrom={34}
                 whipOut={{ dir: "left", frames: 5 }}
               />
               <ClothingRack position={[-0.4, 0, -1.5]} />
@@ -374,8 +387,8 @@ export const LeftDigitBiasShort: React.FC<{ hasAudio?: boolean }> = ({ hasAudio 
                 oldPrice="$10.00"
                 subtitle="CLASSIC TEE"
                 position={[0, 1.24, 0]}
-                rotation={[0, 0.08, -0.04]}
-                scale={1.35}
+                rotation={[0, 0.06, -0.03]}
+                scale={1.0}
               />
             </Sequence>
           );
@@ -387,11 +400,11 @@ export const LeftDigitBiasShort: React.FC<{ hasAudio?: boolean }> = ({ hasAudio 
           return (
             <Sequence from={from} durationInFrames={dur} layout="none">
               <CameraRig
-                fromPos={[0.18, 1.56, 1.18]}
-                toPos={[0.06, 1.58, 0.96]}
+                fromPos={[0.16, 1.56, 1.42]}
+                toPos={[0.05, 1.58, 1.18]}
                 fromTarget={[0, 1.56, 0]}
                 toTarget={[0, 1.56, 0]}
-                fovFrom={36}
+                fovFrom={38}
                 whipIn={{ dir: "left", frames: 5 }}
               />
               <PhotorealPerson
@@ -410,22 +423,22 @@ export const LeftDigitBiasShort: React.FC<{ hasAudio?: boolean }> = ({ hasAudio 
           return (
             <Sequence from={from} durationInFrames={dur} layout="none">
               <CameraRig
-                fromPos={[-0.75, 1.45, 2.35]}
-                toPos={[0.55, 1.45, 2.2]}
-                fromTarget={[-0.35, 1.4, 0]}
-                toTarget={[0.25, 1.4, 0]}
-                fovFrom={40}
+                fromPos={[-0.45, 1.45, 2.75]}
+                toPos={[0.35, 1.45, 2.55]}
+                fromTarget={[-0.18, 1.4, 0]}
+                toTarget={[0.12, 1.4, 0]}
+                fovFrom={42}
               />
-              <Text position={[-0.65, 1.42, 0.15]} fontSize={0.62} color={BRAND_COLORS.peach} outlineWidth={0.02} outlineColor={BRAND_COLORS.charcoal}>
+              <Text position={[-0.42, 1.44, 0.15]} fontSize={0.44} color={BRAND_COLORS.peach} outlineWidth={0.016} outlineColor={BRAND_COLORS.charcoal}>
                 $
               </Text>
-              <Text position={[-0.2, 1.42, 0.2]} fontSize={0.78} color="#FFFFFF" outlineWidth={0.025} outlineColor={BRAND_COLORS.charcoal}>
+              <Text position={[-0.14, 1.44, 0.2]} fontSize={0.56} color="#FFFFFF" outlineWidth={0.02} outlineColor={BRAND_COLORS.charcoal}>
                 9
               </Text>
-              <Text position={[0.48, 1.38, -0.15]} fontSize={0.56} color={BRAND_COLORS.cream} outlineWidth={0.02} outlineColor={BRAND_COLORS.charcoal}>
+              <Text position={[0.32, 1.4, -0.15]} fontSize={0.4} color={BRAND_COLORS.cream} outlineWidth={0.016} outlineColor={BRAND_COLORS.charcoal}>
                 .99
               </Text>
-              <Arrow3D position={[-0.1, 0.85, 0.25]} rotation={[0, 0, -Math.PI / 2]} color={BRAND_COLORS.cream} scale={0.75} />
+              <Arrow3D position={[-0.1, 0.96, 0.25]} rotation={[0, 0, -Math.PI / 2]} color={BRAND_COLORS.cream} scale={0.55} />
             </Sequence>
           );
         })()}
@@ -436,10 +449,10 @@ export const LeftDigitBiasShort: React.FC<{ hasAudio?: boolean }> = ({ hasAudio 
           return (
             <Sequence from={from} durationInFrames={dur} layout="none">
               <CameraRig
-                fromPos={[0.35, 1.68, 2.45]}
-                toPos={[0.12, 1.72, 1.95]}
-                fromTarget={[0, 1.66, 0]}
-                toTarget={[0.04, 1.72, 0]}
+                fromPos={[0.3, 1.68, 2.55]}
+                toPos={[0.1, 1.72, 2.1]}
+                fromTarget={[0, 1.68, 0]}
+                toTarget={[0.04, 1.74, 0]}
               />
               <PhotorealPerson
                 position={[-0.22, 0, 0]}
@@ -449,11 +462,11 @@ export const LeftDigitBiasShort: React.FC<{ hasAudio?: boolean }> = ({ hasAudio 
                 xray
               />
               <mesh position={[-0.22, 1.66, 0]}>
-                <sphereGeometry args={[0.09, 16, 16]} />
+                <sphereGeometry args={[0.095, 16, 16]} />
                 <meshStandardMaterial color={BRAND_COLORS.hologramGold} emissive={BRAND_COLORS.hologramGold} emissiveIntensity={2.0} toneMapped={false} />
               </mesh>
-              <ThoughtBubble3D position={[0.26, 2.04, 0.08]} scale={0.62}>
-                <ReadableTag price="$9.99" oldPrice="$10" scale={1.15} />
+              <ThoughtBubble3D position={[0.25, 2.08, 0.08]} scale={0.6}>
+                <ReadableTag price="$9.99" oldPrice="$10" scale={1.35} />
               </ThoughtBubble3D>
             </Sequence>
           );
@@ -465,17 +478,17 @@ export const LeftDigitBiasShort: React.FC<{ hasAudio?: boolean }> = ({ hasAudio 
           return (
             <Sequence from={from} durationInFrames={dur} layout="none">
               <CameraRig
-                fromPos={[-0.45, 1.42, 1.55]}
-                toPos={[-0.25, 1.42, 1.22]}
-                fromTarget={[-0.35, 1.4, 0.35]}
-                toTarget={[-0.35, 1.4, 0.35]}
-                fovFrom={32}
+                fromPos={[-0.25, 1.42, 2.35]}
+                toPos={[-0.12, 1.42, 2.05]}
+                fromTarget={[0, 1.4, 0.1]}
+                toTarget={[0, 1.4, 0.1]}
+                fovFrom={38}
                 whipOut={{ dir: "right", frames: 5 }}
               />
-              <Text position={[-0.35, 1.4, 0.38]} fontSize={0.85} color="#FFFFFF" outlineWidth={0.03} outlineColor={BRAND_COLORS.terracottaDark}>
+              <Text position={[-0.22, 1.4, 0.35]} fontSize={0.56} color="#FFFFFF" outlineWidth={0.022} outlineColor={BRAND_COLORS.terracottaDark}>
                 9
               </Text>
-              <Text position={[0.42, 1.32, -0.75]} fontSize={0.58} color={BRAND_COLORS.cream}>
+              <Text position={[0.26, 1.34, -0.55]} fontSize={0.36} color={BRAND_COLORS.cream} outlineWidth={0.014} outlineColor={BRAND_COLORS.charcoal}>
                 .99
               </Text>
             </Sequence>
@@ -488,20 +501,20 @@ export const LeftDigitBiasShort: React.FC<{ hasAudio?: boolean }> = ({ hasAudio 
           return (
             <Sequence from={from} durationInFrames={dur} layout="none">
               <CameraRig
-                fromPos={[0.08, 1.44, 1.85]}
-                toPos={[0.02, 1.44, 1.62]}
-                fromTarget={[0, 1.42, 0]}
-                toTarget={[0, 1.42, 0]}
-                fovFrom={38}
+                fromPos={[0.08, 1.46, 2.05]}
+                toPos={[0.02, 1.46, 1.82]}
+                fromTarget={[0, 1.44, 0]}
+                toTarget={[0, 1.44, 0]}
+                fovFrom={40}
                 whipIn={{ dir: "right", frames: 5 }}
               />
               {/* Blurred foreground display edge */}
-              <mesh position={[-0.56, 1.4, 1.05]}>
-                <boxGeometry args={[0.25, 2.2, 0.25]} />
+              <mesh position={[-0.34, 1.4, 0.95]}>
+                <boxGeometry args={[0.16, 2.0, 0.16]} />
                 <meshStandardMaterial color={BRAND_COLORS.saleRed} roughness={0.45} />
               </mesh>
               <PhotorealPerson
-                position={[0.06, 0, 0]}
+                position={[0.08, 0, 0]}
                 shirtColor={CHARACTER_SHIRT_COLORS.presenter}
                 pose="crossed_arms"
                 expression="knowing"
@@ -516,17 +529,17 @@ export const LeftDigitBiasShort: React.FC<{ hasAudio?: boolean }> = ({ hasAudio 
           return (
             <Sequence from={from} durationInFrames={dur} layout="none">
               <CameraRig
-                fromPos={[-0.25, 1.25, 2.15]}
-                toPos={[0.25, 1.48, 1.85]}
+                fromPos={[-0.2, 1.32, 2.75]}
+                toPos={[0.2, 1.48, 2.45]}
                 fromTarget={[0, 1.4, 0]}
                 toTarget={[0, 1.4, 0]}
                 whipOut={{ dir: "down", frames: 5 }}
               />
-              <Text position={[-0.45, 1.42, 0]} fontSize={0.58} color={BRAND_COLORS.peach} outlineWidth={0.02} outlineColor={BRAND_COLORS.charcoal}>
+              <Text position={[-0.36, 1.42, 0]} fontSize={0.4} color={BRAND_COLORS.peach} outlineWidth={0.016} outlineColor={BRAND_COLORS.charcoal}>
                 10
               </Text>
-              <Arrow3D position={[0, 1.42, 0]} rotation={[0, 0, -Math.PI / 2]} color="#22C55E" scale={0.75} />
-              <Text position={[0.45, 1.42, 0.15]} fontSize={0.68} color="#FFFFFF" outlineWidth={0.025} outlineColor={BRAND_COLORS.charcoal}>
+              <Arrow3D position={[0, 1.42, 0]} rotation={[0, 0, -Math.PI / 2]} color="#22C55E" scale={0.5} />
+              <Text position={[0.36, 1.42, 0.15]} fontSize={0.48} color="#FFFFFF" outlineWidth={0.02} outlineColor={BRAND_COLORS.charcoal}>
                 9
               </Text>
             </Sequence>
@@ -539,16 +552,16 @@ export const LeftDigitBiasShort: React.FC<{ hasAudio?: boolean }> = ({ hasAudio 
           return (
             <Sequence from={from} durationInFrames={dur} layout="none">
               <CameraRig
-                fromPos={[-0.2, 1.65, 1.5]}
-                toPos={[-0.35, 1.38, 1.25]}
-                fromTarget={[-0.35, 1.4, 0.2]}
-                toTarget={[-0.35, 1.38, 0.2]}
-                fovFrom={32}
+                fromPos={[-0.12, 1.56, 2.1]}
+                toPos={[0, 1.38, 1.82]}
+                fromTarget={[0, 1.38, 0]}
+                toTarget={[0, 1.36, 0]}
+                fovFrom={38}
                 whipIn={{ dir: "down", frames: 5 }}
                 whipOut={{ dir: "right", frames: 5 }}
               />
-              <ReadableTag price="$2.99" oldPrice="$3.00" position={[0, 1.32, 0]} scale={1.2} />
-              <Arrow3D position={[-0.42, 1.55, 0.2]} rotation={[0, 0, Math.PI]} color="#22C55E" scale={0.65} />
+              <ReadableTag price="$2.99" oldPrice="$3.00" position={[0, 1.28, 0]} scale={1.0} />
+              <Arrow3D position={[-0.12, 1.66, 0.15]} rotation={[0, 0, Math.PI]} color="#22C55E" scale={0.52} />
             </Sequence>
           );
         })()}
@@ -559,15 +572,15 @@ export const LeftDigitBiasShort: React.FC<{ hasAudio?: boolean }> = ({ hasAudio 
           return (
             <Sequence from={from} durationInFrames={dur} layout="none">
               <CameraRig
-                fromPos={[-0.2, 1.28, 1.08]}
-                toPos={[0.16, 1.26, 0.92]}
+                fromPos={[-0.16, 1.28, 1.52]}
+                toPos={[0.12, 1.26, 1.34]}
                 fromTarget={[0, 1.25, 0]}
                 toTarget={[0, 1.25, 0]}
-                fovFrom={30}
+                fovFrom={34}
                 whipIn={{ dir: "right", frames: 5 }}
               />
               <ClothingRack position={[0.4, 0, -1.6]} />
-              <ReadableTag price="$3.59" oldPrice="$3.60" subtitle="SAME 3" position={[0, 1.25, 0]} scale={1.32} />
+              <ReadableTag price="$3.59" oldPrice="$3.60" subtitle="SAME 3" position={[0, 1.25, 0]} scale={1.0} />
             </Sequence>
           );
         })()}
@@ -578,19 +591,21 @@ export const LeftDigitBiasShort: React.FC<{ hasAudio?: boolean }> = ({ hasAudio 
           return (
             <Sequence from={from} durationInFrames={dur} layout="none">
               <CameraRig
-                fromPos={[0.4, 2.35, 1.25]}
-                toPos={[0.25, 1.95, 1.05]}
-                fromTarget={[0, 1.1, -0.3]}
-                toTarget={[0, 1.1, -0.35]}
+                fromPos={[0.75, 2.25, 1.95]}
+                toPos={[0.45, 1.92, 1.65]}
+                fromTarget={[0, 1.3, -0.35]}
+                toTarget={[0, 1.32, -0.4]}
+                fovFrom={42}
               />
-              <ClothingRack position={[0, 0, -0.5]} />
+              <ClothingRack position={[0, 0, -0.55]} />
               <PhotorealPerson
                 position={[-0.25, 0, 0.25]}
-                rotationY={0.4}
+                rotationY={0.45}
                 shirtColor={CHARACTER_SHIRT_COLORS.lead}
                 pose="reach"
                 expression="neutral"
               />
+              <ReadableTag price="$3.59" position={[0.1, 1.34, -0.4]} rotation={[0, 0.25, 0]} scale={0.75} />
             </Sequence>
           );
         })()}
@@ -601,23 +616,23 @@ export const LeftDigitBiasShort: React.FC<{ hasAudio?: boolean }> = ({ hasAudio 
           return (
             <Sequence from={from} durationInFrames={dur} layout="none">
               <CameraRig
-                fromPos={[-0.35, 1.45, 2.25]}
-                toPos={[0.35, 1.45, 2.15]}
+                fromPos={[-0.28, 1.46, 2.85]}
+                toPos={[0.28, 1.46, 2.65]}
                 fromTarget={[0, 1.42, 0]}
                 toTarget={[0, 1.42, 0]}
                 whipOut={{ dir: "left", frames: 5 }}
               />
               <ClothingRack position={[0, 0, -1.5]} />
               <PhotorealPerson
-                position={[-0.48, 0, 0]}
-                rotationY={0.25}
+                position={[-0.34, 0, 0]}
+                rotationY={0.22}
                 shirtColor={CHARACTER_SHIRT_COLORS.friendLime}
                 pose="crossed_arms"
                 expression="sad"
               />
               <PhotorealPerson
-                position={[0.48, 0, 0.05]}
-                rotationY={-0.25}
+                position={[0.34, 0, 0.05]}
+                rotationY={-0.22}
                 shirtColor={CHARACTER_SHIRT_COLORS.friendBlue}
                 pose="stand"
                 expression="neutral"
@@ -632,22 +647,22 @@ export const LeftDigitBiasShort: React.FC<{ hasAudio?: boolean }> = ({ hasAudio 
           return (
             <Sequence from={from} durationInFrames={dur} layout="none">
               <CameraRig
-                fromPos={[-0.3, 1.42, 1.55]}
-                toPos={[-0.15, 1.42, 1.25]}
-                fromTarget={[-0.25, 1.4, 0.2]}
-                toTarget={[-0.25, 1.4, 0.2]}
-                fovFrom={34}
+                fromPos={[-0.22, 1.42, 2.35]}
+                toPos={[-0.08, 1.42, 2.05]}
+                fromTarget={[0, 1.4, 0]}
+                toTarget={[0, 1.4, 0]}
+                fovFrom={38}
                 whipIn={{ dir: "left", frames: 5 }}
                 whipOut={{ dir: "right", frames: 5 }}
               />
-              <mesh position={[-0.25, 1.4, 0.05]} castShadow>
-                <boxGeometry args={[0.62, 0.85, 0.14]} />
-                <meshStandardMaterial color={BRAND_COLORS.charcoal} roughness={0.4} />
+              <mesh position={[-0.18, 1.4, 0.05]} castShadow>
+                <boxGeometry args={[0.48, 0.68, 0.12]} />
+                <meshStandardMaterial color={BRAND_COLORS.charcoal} roughness={0.42} />
               </mesh>
-              <Text position={[-0.25, 1.4, 0.2]} fontSize={0.68} color={BRAND_COLORS.cream}>
+              <Text position={[-0.18, 1.4, 0.18]} fontSize={0.52} color={BRAND_COLORS.cream}>
                 3
               </Text>
-              <Text position={[0.45, 1.34, -0.35]} fontSize={0.46} color={BRAND_COLORS.peach}>
+              <Text position={[0.26, 1.35, -0.35]} fontSize={0.34} color={BRAND_COLORS.peach} outlineWidth={0.012} outlineColor={BRAND_COLORS.charcoal}>
                 .59
               </Text>
             </Sequence>
@@ -660,12 +675,12 @@ export const LeftDigitBiasShort: React.FC<{ hasAudio?: boolean }> = ({ hasAudio 
           return (
             <Sequence from={from} durationInFrames={dur} layout="none">
               <CameraRig
-                fromPos={[0.3, 1.55, -0.95]}
-                toPos={[0.02, 1.55, -1.65]}
-                fromTarget={[0, 1.55, -2.95]}
-                toTarget={[0, 1.55, -2.95]}
-                fovFrom={34}
-                shake={0.014}
+                fromPos={[0.22, 1.55, -0.35]}
+                toPos={[0.02, 1.55, -0.85]}
+                fromTarget={[0, 1.55, -2.94]}
+                toTarget={[0, 1.55, -2.94]}
+                fovFrom={36}
+                shake={0.012}
                 whipIn={{ dir: "right", frames: 5 }}
               />
               <ReadablePoster
@@ -674,7 +689,7 @@ export const LeftDigitBiasShort: React.FC<{ hasAudio?: boolean }> = ({ hasAudio 
                 newPrice="$2.99"
                 footer={BRAND_NAME}
                 position={[0, 1.55, -2.94]}
-                scale={1.35}
+                scale={1.05}
               />
             </Sequence>
           );
@@ -686,19 +701,19 @@ export const LeftDigitBiasShort: React.FC<{ hasAudio?: boolean }> = ({ hasAudio 
           return (
             <Sequence from={from} durationInFrames={dur} layout="none">
               <CameraRig
-                fromPos={[-1.35, 2.1, 3.2]}
-                toPos={[1.05, 1.95, 2.75]}
+                fromPos={[-1.05, 1.95, 3.45]}
+                toPos={[0.85, 1.85, 3.05]}
                 fromTarget={[0, 1.2, -0.2]}
                 toTarget={[0, 1.25, -0.2]}
                 fovFrom={46}
                 whipOut={{ dir: "right", frames: 5 }}
               />
               <CheckoutCounter position={[0, 0, -1.2]} totalText="$2.99" />
-              <PhotorealPerson position={[-0.58, 0, 0.35]} rotationY={0.35} shirtColor={CHARACTER_SHIRT_COLORS.lead} pose="walk" expression="smug" />
-              <FinnochiBag position={[-0.32, 0.72, 0.45]} />
-              <PhotorealPerson position={[0.02, 0, 0.55]} rotationY={-0.1} shirtColor={CHARACTER_SHIRT_COLORS.friendLime} pose="hold_object" expression="curious" />
-              <FinnochiBag position={[0.02, 0.88, 0.85]} />
-              <PhotorealPerson position={[0.62, 0, 0.2]} rotationY={-0.4} shirtColor={CHARACTER_SHIRT_COLORS.friendCoral} pose="walk" expression="knowing" />
+              <PhotorealPerson position={[-0.56, 0, 0.35]} rotationY={0.32} shirtColor={CHARACTER_SHIRT_COLORS.lead} pose="walk" expression="smug" />
+              <FinnochiBag position={[-0.28, 0.56, 0.38]} />
+              <PhotorealPerson position={[0.02, 0, 0.55]} rotationY={-0.08} shirtColor={CHARACTER_SHIRT_COLORS.friendLime} pose="stand" expression="curious" />
+              <FinnochiBag position={[0.3, 0.56, 0.58]} />
+              <PhotorealPerson position={[0.6, 0, 0.2]} rotationY={-0.38} shirtColor={CHARACTER_SHIRT_COLORS.friendCoral} pose="walk" expression="knowing" />
             </Sequence>
           );
         })()}
@@ -709,11 +724,11 @@ export const LeftDigitBiasShort: React.FC<{ hasAudio?: boolean }> = ({ hasAudio 
           return (
             <Sequence from={from} durationInFrames={dur} layout="none">
               <CameraRig
-                fromPos={[0.25, 1.92, 1.15]}
-                toPos={[0, 1.56, 0.85]}
+                fromPos={[0.2, 1.9, 1.48]}
+                toPos={[0, 1.62, 1.22]}
                 fromTarget={[0, 1.44, 0.04]}
                 toTarget={[0, 1.44, 0.04]}
-                fovFrom={34}
+                fovFrom={38}
                 whipIn={{ dir: "right", frames: 5 }}
               />
               <CheckoutCounter position={[0, 0, 0]} totalText="$2.99" />
@@ -727,8 +742,8 @@ export const LeftDigitBiasShort: React.FC<{ hasAudio?: boolean }> = ({ hasAudio 
           return (
             <Sequence from={from} durationInFrames={dur} layout="none">
               <CameraRig
-                fromPos={[0.15, 1.72, 2.25]}
-                toPos={[-0.08, 1.78, 2.65]}
+                fromPos={[0.12, 1.72, 2.35]}
+                toPos={[-0.08, 1.78, 2.7]}
                 fromTarget={[0.04, 1.74, 0]}
                 toTarget={[0.04, 1.76, 0]}
               />
@@ -738,8 +753,8 @@ export const LeftDigitBiasShort: React.FC<{ hasAudio?: boolean }> = ({ hasAudio 
                 pose="crossed_arms"
                 expression="smug"
               />
-              <ThoughtBubble3D position={[0.16, 2.24, 0.1]} scale={0.68}>
-                <ReadableTag price="$9.99" oldPrice="$10" scale={1.1} />
+              <ThoughtBubble3D position={[0.16, 2.24, 0.1]} scale={0.72}>
+                <ReadableTag price="$9.99" oldPrice="$10" scale={1.45} />
               </ThoughtBubble3D>
               <FloatingIcon3D kind="alert" position={[-0.35, 1.98, 0.1]} />
             </Sequence>
@@ -752,10 +767,10 @@ export const LeftDigitBiasShort: React.FC<{ hasAudio?: boolean }> = ({ hasAudio 
           return (
             <Sequence from={from} durationInFrames={dur} layout="none">
               <CameraRig
-                fromPos={[0, 1.55, 2.9]}
-                toPos={[0, 1.8, 4.35]}
-                fromTarget={[0, 1.45, -1.2]}
-                toTarget={[0, 1.68, -1.6]}
+                fromPos={[0, 1.65, 3.65]}
+                toPos={[0, 1.85, 4.75]}
+                fromTarget={[0, 1.55, -1.5]}
+                toTarget={[0, 1.75, -1.8]}
                 fovFrom={46}
               />
               <ReadablePoster
@@ -763,16 +778,16 @@ export const LeftDigitBiasShort: React.FC<{ hasAudio?: boolean }> = ({ hasAudio 
                 oldPrice="$10"
                 newPrice="$9.99"
                 footer={BRAND_NAME}
-                position={[-0.95, 1.45, -2.94]}
-                scale={0.95}
+                position={[-0.86, 1.45, -2.94]}
+                scale={0.9}
               />
               <ReadablePoster
                 headline="SALE"
                 oldPrice="$3.00"
                 newPrice="$2.99"
                 footer={BRAND_NAME}
-                position={[0.95, 1.45, -2.94]}
-                scale={0.95}
+                position={[0.86, 1.45, -2.94]}
+                scale={0.9}
               />
               <PhotorealPerson
                 position={[0, 0, -0.45]}
@@ -780,7 +795,7 @@ export const LeftDigitBiasShort: React.FC<{ hasAudio?: boolean }> = ({ hasAudio 
                 pose="walk"
                 expression="smug"
               />
-              <FinnochiBag position={[0.28, 0.72, -0.35]} />
+              <FinnochiBag position={[0.28, 0.56, -0.4]} />
             </Sequence>
           );
         })()}

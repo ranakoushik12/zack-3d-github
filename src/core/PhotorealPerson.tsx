@@ -139,10 +139,10 @@ export const PhotorealPerson: React.FC<PhotorealPersonProps> = ({
     lHand = [-0.28, hipY + 0.04, swing];
     rHand = [0.28, hipY + 0.04, -swing];
   } else if (pose === "crossed_arms") {
-    lElbow = [-0.27, shoulderY - 0.22, 0.12];
-    rElbow = [0.27, shoulderY - 0.22, 0.12];
-    lHand = [0.1, shoulderY - 0.19, 0.22];
-    rHand = [-0.1, shoulderY - 0.22, 0.23];
+    lElbow = [-0.24, shoulderY - 0.22, 0.08];
+    rElbow = [0.24, shoulderY - 0.22, 0.08];
+    lHand = [0.13, shoulderY - 0.2, 0.19];
+    rHand = [-0.13, shoulderY - 0.23, 0.2];
   } else if (pose === "hold_object") {
     lElbow = [-0.25, shoulderY - 0.16, 0.14];
     rElbow = [0.25, shoulderY - 0.16, 0.14];
@@ -184,7 +184,9 @@ export const PhotorealPerson: React.FC<PhotorealPersonProps> = ({
         ? -0.22
         : 0;
 
-  const opacity = xray ? 0.28 : 1;
+  const opacity = xray ? 0.22 : 1;
+  const effectiveSkin = xray ? "#7DD3FC" : skinColor;
+  const effectiveHair = xray ? "#38BDF8" : hairColor;
 
   return (
     <group position={position} rotation={[0, rotationY, 0]}>
@@ -223,83 +225,95 @@ export const PhotorealPerson: React.FC<PhotorealPersonProps> = ({
         {/* Neck */}
         <mesh position={[0, shoulderY + 0.08, 0]} castShadow>
           <cylinderGeometry args={[0.055, 0.062, 0.12, 14]} />
-          <meshStandardMaterial color={skinColor} roughness={0.55} transparent={xray} opacity={opacity} />
+          <meshStandardMaterial color={effectiveSkin} roughness={0.55} transparent={xray} opacity={opacity} depthWrite={!xray} />
         </mesh>
 
         {/* Head */}
         <group position={[0, headY, 0]} rotation={[pose === "slump" ? 0.18 : 0, 0, 0]}>
           <mesh scale={[0.92, 1.06, 0.96]} castShadow receiveShadow>
             <sphereGeometry args={[0.155, 24, 24]} />
-            <meshStandardMaterial color={skinColor} roughness={0.52} transparent={xray} opacity={opacity} />
+            <meshStandardMaterial color={effectiveSkin} roughness={0.52} transparent={xray} opacity={opacity} depthWrite={!xray} />
           </mesh>
           {/* Hair cap */}
           <mesh position={[0, 0.055, -0.025]} scale={[0.95, 0.85, 0.98]} castShadow>
             <sphereGeometry args={[0.158, 22, 22]} />
-            <meshStandardMaterial color={hairColor} roughness={0.72} transparent={xray} opacity={opacity} />
+            <meshStandardMaterial color={effectiveHair} roughness={0.72} transparent={xray} opacity={opacity} depthWrite={!xray} />
           </mesh>
           {/* Ears */}
           <mesh position={[-0.145, -0.01, 0]}>
             <sphereGeometry args={[0.032, 10, 10]} />
-            <meshStandardMaterial color={skinColor} roughness={0.55} transparent={xray} opacity={opacity} />
+            <meshStandardMaterial color={effectiveSkin} roughness={0.55} transparent={xray} opacity={opacity} depthWrite={!xray} />
           </mesh>
           <mesh position={[0.145, -0.01, 0]}>
             <sphereGeometry args={[0.032, 10, 10]} />
-            <meshStandardMaterial color={skinColor} roughness={0.55} transparent={xray} opacity={opacity} />
+            <meshStandardMaterial color={effectiveSkin} roughness={0.55} transparent={xray} opacity={opacity} depthWrite={!xray} />
           </mesh>
-          {/* Nose */}
-          <mesh position={[0, -0.015, 0.148]} rotation={[0.25, 0, 0]}>
-            <coneGeometry args={[0.02, 0.045, 10]} />
-            <meshStandardMaterial color={skinColor} roughness={0.5} />
-          </mesh>
-          {/* Eyes */}
-          {[-0.052, 0.052].map((ex, i) => (
-            <group key={i} position={[ex, 0.02, 0.132]}>
-              <mesh scale={[1, eyeSquint, 0.7]}>
-                <sphereGeometry args={[0.024, 12, 12]} />
-                <meshStandardMaterial color="#FFFFFF" roughness={0.2} />
+          {!xray && (
+            <>
+              {/* Nose */}
+              <mesh position={[0, -0.015, 0.148]} rotation={[0.25, 0, 0]}>
+                <coneGeometry args={[0.02, 0.045, 10]} />
+                <meshStandardMaterial color={skinColor} roughness={0.5} />
               </mesh>
-              <mesh position={[expression === "knowing" ? 0.007 : 0, 0, 0.015]} scale={[1, eyeSquint, 0.8]}>
-                <sphereGeometry args={[0.013, 10, 10]} />
-                <meshStandardMaterial color="#1F2937" roughness={0.15} />
+              {/* Eyes */}
+              {[-0.052, 0.052].map((ex, i) => (
+                <group key={i} position={[ex, 0.02, 0.132]}>
+                  <mesh scale={[1, eyeSquint, 0.7]}>
+                    <sphereGeometry args={[0.024, 12, 12]} />
+                    <meshStandardMaterial color="#FFFFFF" roughness={0.2} />
+                  </mesh>
+                  <mesh position={[expression === "knowing" ? 0.007 : 0, 0, 0.015]} scale={[1, eyeSquint, 0.8]}>
+                    <sphereGeometry args={[0.013, 10, 10]} />
+                    <meshStandardMaterial color="#1F2937" roughness={0.15} />
+                  </mesh>
+                </group>
+              ))}
+              {/* Eyebrows */}
+              <mesh position={[-0.054, 0.058, 0.135]} rotation={[0, 0, browTilt]}>
+                <boxGeometry args={[0.05, 0.014, 0.016]} />
+                <meshStandardMaterial color={hairColor} roughness={0.75} />
               </mesh>
-            </group>
-          ))}
-          {/* Eyebrows */}
-          <mesh position={[-0.054, 0.058, 0.135]} rotation={[0, 0, browTilt]}>
-            <boxGeometry args={[0.05, 0.014, 0.016]} />
-            <meshStandardMaterial color={hairColor} roughness={0.75} />
-          </mesh>
-          <mesh position={[0.054, 0.058 + (expression === "curious" ? 0.012 : 0), 0.135]} rotation={[0, 0, -browTilt]}>
-            <boxGeometry args={[0.05, 0.014, 0.016]} />
-            <meshStandardMaterial color={hairColor} roughness={0.75} />
-          </mesh>
-          {/* Mouth */}
-          {expression === "surprised" ? (
-            <mesh position={[0, -0.072, 0.138]}>
-              <sphereGeometry args={[0.024, 12, 12]} />
-              <meshStandardMaterial color="#581C1C" roughness={0.4} />
-            </mesh>
-          ) : (
-            <mesh position={[0, -0.068, 0.138]} rotation={[0, 0, mouthSmile]}>
-              <boxGeometry args={[0.056, 0.01, 0.012]} />
-              <meshStandardMaterial color="#9E4B45" roughness={0.55} />
-            </mesh>
+              <mesh position={[0.054, 0.058 + (expression === "curious" ? 0.012 : 0), 0.135]} rotation={[0, 0, -browTilt]}>
+                <boxGeometry args={[0.05, 0.014, 0.016]} />
+                <meshStandardMaterial color={hairColor} roughness={0.75} />
+              </mesh>
+              {/* Mouth */}
+              {expression === "surprised" ? (
+                <mesh position={[0, -0.072, 0.138]}>
+                  <sphereGeometry args={[0.024, 12, 12]} />
+                  <meshStandardMaterial color="#581C1C" roughness={0.4} />
+                </mesh>
+              ) : (
+                <mesh position={[0, -0.068, 0.138]} rotation={[0, 0, mouthSmile]}>
+                  <boxGeometry args={[0.056, 0.01, 0.012]} />
+                  <meshStandardMaterial color="#9E4B45" roughness={0.55} />
+                </mesh>
+              )}
+            </>
           )}
         </group>
 
-        {/* Arms + Hands */}
-        <LimbSegment from={[-0.18, shoulderY - 0.02, 0]} to={lElbow} radiusTop={0.048} radiusBottom={0.042} color={skinColor} roughness={0.55} transparent={xray} opacity={opacity} />
-        <LimbSegment from={lElbow} to={lHand} radiusTop={0.04} radiusBottom={0.032} color={skinColor} roughness={0.55} transparent={xray} opacity={opacity} />
+        {/* Arms + Smooth Elbow Joints + Hands */}
+        <LimbSegment from={[-0.18, shoulderY - 0.02, 0]} to={lElbow} radiusTop={0.048} radiusBottom={0.042} color={effectiveSkin} roughness={0.55} transparent={xray} opacity={opacity} />
+        <mesh position={lElbow} castShadow>
+          <sphereGeometry args={[0.042, 12, 12]} />
+          <meshStandardMaterial color={effectiveSkin} roughness={0.55} transparent={xray} opacity={opacity} depthWrite={!xray} />
+        </mesh>
+        <LimbSegment from={lElbow} to={lHand} radiusTop={0.04} radiusBottom={0.032} color={effectiveSkin} roughness={0.55} transparent={xray} opacity={opacity} />
         <mesh position={lHand} castShadow>
-          <sphereGeometry args={[0.038, 12, 12]} />
-          <meshStandardMaterial color={skinColor} roughness={0.55} transparent={xray} opacity={opacity} />
+          <sphereGeometry args={[0.036, 12, 12]} />
+          <meshStandardMaterial color={effectiveSkin} roughness={0.55} transparent={xray} opacity={opacity} depthWrite={!xray} />
         </mesh>
 
-        <LimbSegment from={[0.18, shoulderY - 0.02, 0]} to={rElbow} radiusTop={0.048} radiusBottom={0.042} color={skinColor} roughness={0.55} transparent={xray} opacity={opacity} />
-        <LimbSegment from={rElbow} to={rHand} radiusTop={0.04} radiusBottom={0.032} color={skinColor} roughness={0.55} transparent={xray} opacity={opacity} />
+        <LimbSegment from={[0.18, shoulderY - 0.02, 0]} to={rElbow} radiusTop={0.048} radiusBottom={0.042} color={effectiveSkin} roughness={0.55} transparent={xray} opacity={opacity} />
+        <mesh position={rElbow} castShadow>
+          <sphereGeometry args={[0.042, 12, 12]} />
+          <meshStandardMaterial color={effectiveSkin} roughness={0.55} transparent={xray} opacity={opacity} depthWrite={!xray} />
+        </mesh>
+        <LimbSegment from={rElbow} to={rHand} radiusTop={0.04} radiusBottom={0.032} color={effectiveSkin} roughness={0.55} transparent={xray} opacity={opacity} />
         <mesh position={rHand} castShadow>
-          <sphereGeometry args={[0.038, 12, 12]} />
-          <meshStandardMaterial color={skinColor} roughness={0.55} transparent={xray} opacity={opacity} />
+          <sphereGeometry args={[0.036, 12, 12]} />
+          <meshStandardMaterial color={effectiveSkin} roughness={0.55} transparent={xray} opacity={opacity} depthWrite={!xray} />
         </mesh>
       </group>
 

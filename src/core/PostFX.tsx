@@ -24,30 +24,31 @@ export interface PostFXProps {
 }
 
 const DOF_CONFIG: Record<Exclude<DofPreset, "none">, { worldFocusRange: number; bokehScale: number }> = {
-  macro: { worldFocusRange: 0.65, bokehScale: 5.5 },
-  portrait: { worldFocusRange: 1.6, bokehScale: 3.0 },
-  wide: { worldFocusRange: 7.5, bokehScale: 1.1 },
+  macro: { worldFocusRange: 0.7, bokehScale: 4.5 },
+  portrait: { worldFocusRange: 1.8, bokehScale: 2.4 },
+  wide: { worldFocusRange: 8.5, bokehScale: 0.9 },
 };
 
 export const PostFX: React.FC<PostFXProps> = ({
-  ao = true,
+  ao = false,
   dof = "portrait",
   dofTarget = [0, 1.35, 0],
-  bloomIntensity = 0.35,
-  bloomThreshold = 0.85,
-  vignetteDarkness = 0.22,
-  grainOpacity = 0.025,
+  bloomIntensity = 0.28,
+  bloomThreshold = 0.88,
+  vignetteDarkness = 0.28,
+  grainOpacity = 0.02,
 }) => {
   const dofCfg = dof === "none" ? null : DOF_CONFIG[dof];
 
   return (
     <EffectComposer multisampling={0} enableNormalPass={false}>
-      {ao && <N8AO halfRes aoRadius={0.45} intensity={1.25} quality="performance" />}
+      {ao && <N8AO halfRes aoRadius={0.45} intensity={1.15} quality="performance" />}
       {dofCfg && (
         <DepthOfField
           target={dofTarget}
           worldFocusRange={dofCfg.worldFocusRange}
           bokehScale={dofCfg.bokehScale}
+          resolutionScale={0.5}
         />
       )}
       <Bloom
@@ -56,9 +57,9 @@ export const PostFX: React.FC<PostFXProps> = ({
         intensity={bloomIntensity}
         mipmapBlur
       />
-      <Vignette offset={0.28} darkness={vignetteDarkness} />
+      <Vignette offset={0.25} darkness={vignetteDarkness} />
       <Noise opacity={grainOpacity} />
-      <ToneMapping mode={ToneMappingMode.AGX} />
+      <ToneMapping mode={ToneMappingMode.ACES_FILMIC} />
     </EffectComposer>
   );
 };

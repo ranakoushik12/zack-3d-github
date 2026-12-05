@@ -54,15 +54,33 @@ async def synthesize(short_id: str) -> None:
             if ctype == "audio":
                 fh.write(chunk["data"])
             elif ctype == "WordBoundary":
+                raw_text = chunk["text"].strip()
+                if not raw_text:
+                    continue
                 start = chunk["offset"] / 10_000_000.0
-                dur = chunk["duration"] / 10_000_000.0
-                words.append(
-                    {
-                        "word": chunk["text"],
-                        "start": round(start, 3),
-                        "end": round(start + max(0.05, dur), 3),
-                    }
-                )
+                dur = max(0.06, chunk["duration"] / 10_000_000.0)
+                parts = raw_text.split()
+                if len(parts) == 1:
+                    words.append(
+                        {
+                            "word": parts[0],
+                            "start": round(start, 3),
+                            "end": round(start + dur, 3),
+                        }
+                    )
+                else:
+                    total_chars = max(1, sum(len(p) for p in parts))
+                    cursor = start
+                    for part in parts:
+                        part_dur = dur * (len(part) / total_chars)
+                        words.append(
+                            {
+                                "word": part,
+                                "start": round(cursor, 3),
+                                "end": round(cursor + max(0.05, part_dur), 3),
+                            }
+                        )
+                        cursor += part_dur
 
     duration_sec = round(probe_duration(mp3_path), 3)
     words_payload = {

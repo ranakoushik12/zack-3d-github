@@ -264,24 +264,26 @@ export function createPriceTagTexture(opts: {
 
   if (opts.oldPrice) {
     ctx.fillStyle = "#1E293B";
-    ctx.font = "900 84px system-ui, sans-serif";
-    ctx.fillText(opts.oldPrice, 256, 330);
+    ctx.font = "900 76px system-ui, sans-serif";
+    ctx.fillText(opts.oldPrice, 256, 325);
 
     // Red strikethrough
     const metrics = ctx.measureText(opts.oldPrice);
     ctx.strokeStyle = BRAND_COLORS.saleRed;
-    ctx.lineWidth = 14;
+    ctx.lineWidth = 13;
     ctx.beginPath();
-    ctx.moveTo(256 - metrics.width * 0.56, 305);
-    ctx.lineTo(256 + metrics.width * 0.56, 295);
+    ctx.moveTo(256 - metrics.width * 0.56, 302);
+    ctx.lineTo(256 + metrics.width * 0.56, 294);
     ctx.stroke();
 
+    const priceSize = opts.price.length >= 5 ? 128 : 156;
     ctx.fillStyle = BRAND_COLORS.saleRed;
-    ctx.font = "900 164px system-ui, sans-serif";
-    ctx.fillText(opts.price, 256, 520);
+    ctx.font = `900 ${priceSize}px system-ui, sans-serif`;
+    ctx.fillText(opts.price, 256, 515);
   } else {
+    const priceSize = opts.price.length >= 5 ? 132 : 164;
     ctx.fillStyle = "#111827";
-    ctx.font = "900 172px system-ui, sans-serif";
+    ctx.font = `900 ${priceSize}px system-ui, sans-serif`;
     ctx.fillText(opts.price, 256, 440);
   }
 
@@ -326,9 +328,10 @@ export function createPosterTexture(opts: {
     ctx.stroke();
   }
 
+  const newPriceSize = opts.newPrice.length >= 5 ? 132 : 164;
   ctx.fillStyle = "#FFFFFF";
-  ctx.font = "900 170px system-ui, sans-serif";
-  ctx.fillText(opts.newPrice, 256, 475);
+  ctx.font = `900 ${newPriceSize}px system-ui, sans-serif`;
+  ctx.fillText(opts.newPrice, 256, 470);
 
   ctx.fillStyle = BRAND_COLORS.cream;
   ctx.font = "800 34px system-ui, sans-serif";
