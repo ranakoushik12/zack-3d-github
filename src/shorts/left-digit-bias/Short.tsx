@@ -350,7 +350,7 @@ export const LeftDigitBiasShort: React.FC<{ hasAudio?: boolean }> = ({ hasAudio 
                 handheld={0.004}
               />
               <ClothingRack position={[0, 0, -1.35]} />
-              <POVHoldingShirt price="$10" />
+              <POVHandsWithTag price="$10" />
             </Sequence>
           );
         })()}
