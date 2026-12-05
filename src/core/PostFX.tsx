@@ -42,7 +42,7 @@ export const PostFX: React.FC<PostFXProps> = ({
 
   return (
     <EffectComposer multisampling={0} enableNormalPass={false}>
-      {ao && <N8AO halfRes aoRadius={0.45} intensity={1.35} quality="medium" />}
+      {ao && <N8AO halfRes aoRadius={0.45} intensity={1.25} quality="performance" />}
       {dofCfg && (
         <DepthOfField
           target={dofTarget}

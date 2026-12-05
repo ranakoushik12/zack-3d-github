@@ -1,0 +1,26 @@
+{
+  "voice": "en-US-AndrewNeural",
+  "rate": "+4%",
+  "beats": [
+    {
+      "id": "hook",
+      "text": "You're about to buy a $10 shirt, but the tag actually says $9.99."
+    },
+    {
+      "id": "first_payoff",
+      "text": "Your brain reads left to right, so it locks onto that nine before noticing the cents."
+    },
+    {
+      "id": "turn",
+      "text": "And researchers found this trick ONLY works when the first digit drops."
+    },
+    {
+      "id": "escalate",
+      "text": "Cut $3.60 to $3.59, and nobody cares, because the three stays the same. Drop $3 to $2.99, and suddenly everyone buys."
+    },
+    {
+      "id": "reversal",
+      "text": "So stores aren't saving you money, they're just hacking the first number you see."
+    }
+  ]
+}
