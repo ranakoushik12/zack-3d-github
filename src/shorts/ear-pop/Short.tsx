@@ -111,7 +111,7 @@ export const EarPopShort: React.FC<{ hasAudio?: boolean }> = ({ hasAudio = false
     <AbsoluteFill style={{ backgroundColor: "#070B16" }}>
       <ThreeCanvas width={width} height={height}>
         {/* Shot 1: Hook — passenger gripping ears in plane seat */}
-        <Sequence from={0} durationInFrames={s1}>
+        <Sequence from={0} durationInFrames={s1} layout="none">
           <ZackStage accentColor="#38BDF8" alertIntensity={0.7} />
           <CameraRig fromPos={[0.9, 1.55, 3.3]} toPos={[0.35, 1.45, 2.25]} fromTarget={[0, 1.25, 0]} toTarget={[0, 1.35, 0]} shake={0.015} />
           <CabinSeat />
@@ -119,7 +119,7 @@ export const EarPopShort: React.FC<{ hasAudio?: boolean }> = ({ hasAudio = false
         </Sequence>
 
         {/* Shot 2: X-ray zoom into the head */}
-        <Sequence from={s1} durationInFrames={s2 - s1}>
+        <Sequence from={s1} durationInFrames={s2 - s1} layout="none">
           <ZackStage accentColor="#38BDF8" alertIntensity={0.4} />
           <CameraRig fromPos={[0.5, 1.5, 2.1]} toPos={[0.25, 1.48, 1.15]} fromTarget={[0.05, 1.38, 0]} toTarget={[0.14, 1.42, 0]} />
           <CabinSeat />
@@ -127,21 +127,21 @@ export const EarPopShort: React.FC<{ hasAudio?: boolean }> = ({ hasAudio = false
         </Sequence>
 
         {/* Shot 3: 3D Eardrum bulging under trapped air pressure */}
-        <Sequence from={s2} durationInFrames={s3 - s2}>
+        <Sequence from={s2} durationInFrames={s3 - s2} layout="none">
           <ZackStage accentColor="#EF4444" alertIntensity={1.2} />
           <CameraRig fromPos={[-0.3, 1.3, 2.3]} toPos={[0.15, 1.18, 1.75]} fromTarget={[0, 1.15, 0]} toTarget={[0, 1.15, 0]} shake={0.012} />
           <EardrumCrossSection pressure={0.95} tubeOpen={false} />
         </Sequence>
 
         {/* Shot 4: Eustachian tube opens and relieves pressure */}
-        <Sequence from={s3} durationInFrames={s4 - s3}>
+        <Sequence from={s3} durationInFrames={s4 - s3} layout="none">
           <ZackStage accentColor="#22C55E" alertIntensity={0} />
           <CameraRig fromPos={[0.25, 1.05, 2.15]} toPos={[0.4, 0.9, 1.85]} fromTarget={[0.2, 0.9, 0]} toTarget={[0.25, 0.85, 0]} />
           <EardrumCrossSection pressure={0.15} tubeOpen />
         </Sequence>
 
         {/* Shot 5: Finale — character relieved, loops back to hook */}
-        <Sequence from={s4} durationInFrames={durationInFrames - s4}>
+        <Sequence from={s4} durationInFrames={durationInFrames - s4} layout="none">
           <ZackStage accentColor="#22C55E" alertIntensity={0} />
           <CameraRig fromPos={[-0.7, 1.35, 2.7]} toPos={[0, 1.5, 2.35]} fromTarget={[0, 1.2, 0]} toTarget={[0, 1.25, 0]} />
           <CabinSeat />
