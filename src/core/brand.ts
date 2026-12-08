@@ -25,3 +25,43 @@ export const CHARACTER_SHIRT_COLORS = {
   friendCoral: BRAND_COLORS.coralAccent,
   friendBlue: "#4DA6E8",
 } as const;
+
+export interface CastProfile {
+  shirtColor: string;
+  jeansColor: string;
+  skinColor: string;
+  hairColor: string;
+}
+
+/**
+ * Recurring FINNOCHI cast — reuse these exact characters across every short
+ * for instant channel recognition and visual consistency.
+ */
+export const FINNOCHI_CAST = {
+  finn: {
+    shirtColor: CHARACTER_SHIRT_COLORS.lead,
+    jeansColor: "#38598B",
+    skinColor: "#E5B293",
+    hairColor: "#4A3123",
+  },
+  leo: {
+    shirtColor: CHARACTER_SHIRT_COLORS.presenter,
+    jeansColor: "#2F4566",
+    skinColor: "#E5B293",
+    hairColor: "#4A3123",
+  },
+  max: {
+    shirtColor: CHARACTER_SHIRT_COLORS.friendLime,
+    jeansColor: "#38598B",
+    skinColor: "#D69B78",
+    hairColor: "#2A1D16",
+  },
+  sam: {
+    shirtColor: CHARACTER_SHIRT_COLORS.friendBlue,
+    jeansColor: "#38598B",
+    skinColor: "#ECC1A4",
+    hairColor: "#6B3420",
+  },
+} as const satisfies Record<string, CastProfile>;
+
+export type FinnochiCastId = keyof typeof FINNOCHI_CAST;

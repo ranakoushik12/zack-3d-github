@@ -9,6 +9,11 @@ When the user asks to create a new 3D Short in this workspace, follow `photoreal
   - Cream: `#EFE6DD`
   - Charcoal: `#222222`
   - Peach / Coral accents: `#FFCDB9`, `#E0533C`
+- **Recurring Cast (`FINNOCHI_CAST` in `src/core/brand.ts`):** Always reuse the same recurring characters via `<PhotorealPerson castId="..." />` (or matching rigged `.glb` equivalents) across every video for character consistency:
+  - `finn` (Lead — Charcoal `#222222` FINNOCHI tee, brown hair, blue jeans)
+  - `leo` (Presenter — Cream `#EFE6DD` FINNOCHI tee, dark blue jeans)
+  - `max` (Friend 1 — Lime `#5ED13A` FINNOCHI tee, dark hair)
+  - `sam` (Friend 2 — Sky Blue `#4DA6E8` FINNOCHI tee, auburn hair)
 
 ## Workflow
 1. **Ideas & Facts:** If the user wants topic ideas, propose 3 modes × 5 ideas (Everyday Scenario, Paradox/Trick, Scale Journey) per `§1`. Verify real-world numbers via `search_web` before writing scripts (`§1 Stage 2`).

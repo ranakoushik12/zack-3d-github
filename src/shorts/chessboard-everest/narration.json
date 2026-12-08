@@ -1,0 +1,26 @@
+{
+  "voice": "en-US-AndrewNeural",
+  "rate": "+4%",
+  "beats": [
+    {
+      "id": "hook",
+      "text": "If you took a normal chessboard, and doubled one grain of wheat on every square, it sounds harmless."
+    },
+    {
+      "id": "first_payoff",
+      "text": "Square ten only holds five hundred grains, and by square twenty, it barely fills one sack."
+    },
+    {
+      "id": "turn",
+      "text": "But doubling ONLY gets terrifying near the very end."
+    },
+    {
+      "id": "escalate",
+      "text": "By square forty, it buries a whole football stadium, and by square sixty-four, you reach eighteen QUINTILLION grains, over a trillion metric tons."
+    },
+    {
+      "id": "reversal",
+      "text": "That means one little chessboard ends up holding a pile bigger than Mount Everest itself."
+    }
+  ]
+}

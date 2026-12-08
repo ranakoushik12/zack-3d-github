@@ -1,6 +1,6 @@
 import React, { useMemo } from "react";
 import { useCurrentFrame, useVideoConfig } from "remotion";
-import { BRAND_COLORS, CHARACTER_SHIRT_COLORS } from "./brand";
+import { BRAND_COLORS, CHARACTER_SHIRT_COLORS, FINNOCHI_CAST, type FinnochiCastId } from "./brand";
 import { createBrandLogoTexture, createPBRSurface } from "./textures";
 import type { Vec3 } from "./types";
 
@@ -23,6 +23,7 @@ export type PersonExpression =
   | "knowing";
 
 export interface PhotorealPersonProps {
+  castId?: FinnochiCastId;
   position?: Vec3;
   rotationY?: number;
   shirtColor?: string;
@@ -87,36 +88,42 @@ const LimbSegment: React.FC<{
 };
 
 export const PhotorealPerson: React.FC<PhotorealPersonProps> = ({
+  castId,
   position = [0, 0, 0],
   rotationY = 0,
-  shirtColor = CHARACTER_SHIRT_COLORS.lead,
-  jeansColor = "#38598B",
-  skinColor = "#E5B293",
-  hairColor = "#4A3123",
+  shirtColor,
+  jeansColor,
+  skinColor,
+  hairColor,
   pose = "stand",
   expression = "neutral",
   showBrandLogo = true,
   xray = false,
 }) => {
+  const cast = castId ? FINNOCHI_CAST[castId] : undefined;
+  const resolvedShirt = shirtColor ?? cast?.shirtColor ?? CHARACTER_SHIRT_COLORS.lead;
+  const resolvedJeans = jeansColor ?? cast?.jeansColor ?? "#38598B";
+  const resolvedSkin = skinColor ?? cast?.skinColor ?? "#E5B293";
+  const resolvedHair = hairColor ?? cast?.hairColor ?? "#4A3123";
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const t = frame / fps;
 
   const fabricTex = useMemo(
-    () => createPBRSurface("fabric", { baseColor: shirtColor, repeat: [2, 2], seed: 701 }),
-    [shirtColor]
+    () => createPBRSurface("fabric", { baseColor: resolvedShirt, repeat: [2, 2], seed: 701 }),
+    [resolvedShirt]
   );
   const denimTex = useMemo(
-    () => createPBRSurface("denim", { baseColor: jeansColor, repeat: [2, 2], seed: 702 }),
-    [jeansColor]
+    () => createPBRSurface("denim", { baseColor: resolvedJeans, repeat: [2, 2], seed: 702 }),
+    [resolvedJeans]
   );
   const badgeTex = useMemo(
     () =>
       createBrandLogoTexture({
-        bgColor: shirtColor,
-        textColor: shirtColor === BRAND_COLORS.cream ? BRAND_COLORS.terracotta : BRAND_COLORS.cream,
+        bgColor: resolvedShirt,
+        textColor: resolvedShirt === BRAND_COLORS.cream ? BRAND_COLORS.terracotta : BRAND_COLORS.cream,
       }),
-    [shirtColor]
+    [resolvedShirt]
   );
 
   const isSitting = pose === "sit";
@@ -185,8 +192,8 @@ export const PhotorealPerson: React.FC<PhotorealPersonProps> = ({
         : 0;
 
   const opacity = xray ? 0.22 : 1;
-  const effectiveSkin = xray ? "#7DD3FC" : skinColor;
-  const effectiveHair = xray ? "#38BDF8" : hairColor;
+  const effectiveSkin = xray ? "#7DD3FC" : resolvedSkin;
+  const effectiveHair = xray ? "#38BDF8" : resolvedHair;
 
   return (
     <group position={position} rotation={[0, rotationY, 0]}>
@@ -253,7 +260,7 @@ export const PhotorealPerson: React.FC<PhotorealPersonProps> = ({
               {/* Nose */}
               <mesh position={[0, -0.015, 0.148]} rotation={[0.25, 0, 0]}>
                 <coneGeometry args={[0.02, 0.045, 10]} />
-                <meshStandardMaterial color={skinColor} roughness={0.5} />
+                <meshStandardMaterial color={resolvedSkin} roughness={0.5} />
               </mesh>
               {/* Eyes */}
               {[-0.052, 0.052].map((ex, i) => (
@@ -271,11 +278,11 @@ export const PhotorealPerson: React.FC<PhotorealPersonProps> = ({
               {/* Eyebrows */}
               <mesh position={[-0.054, 0.058, 0.135]} rotation={[0, 0, browTilt]}>
                 <boxGeometry args={[0.05, 0.014, 0.016]} />
-                <meshStandardMaterial color={hairColor} roughness={0.75} />
+                <meshStandardMaterial color={resolvedHair} roughness={0.75} />
               </mesh>
               <mesh position={[0.054, 0.058 + (expression === "curious" ? 0.012 : 0), 0.135]} rotation={[0, 0, -browTilt]}>
                 <boxGeometry args={[0.05, 0.014, 0.016]} />
-                <meshStandardMaterial color={hairColor} roughness={0.75} />
+                <meshStandardMaterial color={resolvedHair} roughness={0.75} />
               </mesh>
               {/* Mouth */}
               {expression === "surprised" ? (
@@ -324,10 +331,10 @@ export const PhotorealPerson: React.FC<PhotorealPersonProps> = ({
       </mesh>
 
       {/* Legs */}
-      <LimbSegment from={[-0.1, hipY, 0]} to={lKnee} radiusTop={0.072} radiusBottom={0.056} color={jeansColor} map={denimTex.map} bumpMap={denimTex.bumpMap} roughness={0.85} transparent={xray} opacity={opacity} />
-      <LimbSegment from={lKnee} to={lFoot} radiusTop={0.054} radiusBottom={0.044} color={jeansColor} map={denimTex.map} bumpMap={denimTex.bumpMap} roughness={0.85} transparent={xray} opacity={opacity} />
-      <LimbSegment from={[0.1, hipY, 0]} to={rKnee} radiusTop={0.072} radiusBottom={0.056} color={jeansColor} map={denimTex.map} bumpMap={denimTex.bumpMap} roughness={0.85} transparent={xray} opacity={opacity} />
-      <LimbSegment from={rKnee} to={rFoot} radiusTop={0.054} radiusBottom={0.044} color={jeansColor} map={denimTex.map} bumpMap={denimTex.bumpMap} roughness={0.85} transparent={xray} opacity={opacity} />
+      <LimbSegment from={[-0.1, hipY, 0]} to={lKnee} radiusTop={0.072} radiusBottom={0.056} color={resolvedJeans} map={denimTex.map} bumpMap={denimTex.bumpMap} roughness={0.85} transparent={xray} opacity={opacity} />
+      <LimbSegment from={lKnee} to={lFoot} radiusTop={0.054} radiusBottom={0.044} color={resolvedJeans} map={denimTex.map} bumpMap={denimTex.bumpMap} roughness={0.85} transparent={xray} opacity={opacity} />
+      <LimbSegment from={[0.1, hipY, 0]} to={rKnee} radiusTop={0.072} radiusBottom={0.056} color={resolvedJeans} map={denimTex.map} bumpMap={denimTex.bumpMap} roughness={0.85} transparent={xray} opacity={opacity} />
+      <LimbSegment from={rKnee} to={rFoot} radiusTop={0.054} radiusBottom={0.044} color={resolvedJeans} map={denimTex.map} bumpMap={denimTex.bumpMap} roughness={0.85} transparent={xray} opacity={opacity} />
 
       {/* Grounded Sneakers (y = 0) */}
       {[lFoot, rFoot].map((foot, idx) => (
