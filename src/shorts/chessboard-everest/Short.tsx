@@ -311,7 +311,8 @@ export const ChessboardEverestShort: React.FC<{ hasAudio?: boolean }> = ({ hasAu
     const totalSec = durationInFrames / fps;
 
     const tDoubled = findWordStart(w, "doubled", 4, 2.0);
-    const tSquare10 = findWordStart(w, "square", tDoubled.idx, 6.2);
+    const tHarmless = findWordStart(w, "harmless", tDoubled.idx, 5.2);
+    const tSquare10 = findWordStart(w, "ten", tHarmless.idx, 6.4);
     const tSquare20 = findWordStart(w, "twenty", tSquare10.idx, 9.8);
     const tBut = findWordStart(w, "but", tSquare20.idx, 12.6);
     const tTerrify = findWordStart(w, "terrifying", tBut.idx, 14.1);
@@ -325,15 +326,15 @@ export const ChessboardEverestShort: React.FC<{ hasAudio?: boolean }> = ({ hasAu
     const rawMarks = [
       { id: "hook_board", sec: 0, dof: "portrait" as DofPreset, dofTarget: [0, 1.0, 0] as Vec3, whip: "right" as const },
       { id: "pov_double", sec: tDoubled.sec, dof: "macro" as DofPreset, dofTarget: [-0.25, 0.88, -0.25] as Vec3 },
-      { id: "sq10_macro", sec: tSquare10.sec, dof: "macro" as DofPreset, dofTarget: [0, 0.9, 0] as Vec3 },
+      { id: "sq10_macro", sec: Math.max(tHarmless.sec + 0.4, tSquare10.sec - 0.35), dof: "macro" as DofPreset, dofTarget: [0, 0.98, -0.15] as Vec3 },
       { id: "sq20_sack", sec: tSquare20.sec - 0.3, dof: "portrait" as DofPreset, dofTarget: [0, 1.15, 0] as Vec3, whip: "left" as const },
       { id: "leo_presenter", sec: tBut.sec, dof: "portrait" as DofPreset, dofTarget: [0, 1.44, 0] as Vec3 },
       { id: "exp_curve", sec: tTerrify.sec, dof: "wide" as DofPreset, dofTarget: [0, 1.4, 0] as Vec3, whip: "right" as const },
       { id: "sq40_stadium", sec: tForty.sec - 0.5, dof: "wide" as DofPreset, dofTarget: [0, 1.0, 0] as Vec3 },
       { id: "sq64_skyward", sec: tSixtyFour.sec - 0.3, dof: "wide" as DofPreset, dofTarget: [0, 2.5, 0] as Vec3 },
-      { id: "fisheye_base", sec: tQuint.sec, dof: "wide" as DofPreset, dofTarget: [0, 2.2, 0] as Vec3, whip: "up" as const },
+      { id: "fisheye_base", sec: tQuint.sec, dof: "wide" as DofPreset, dofTarget: [0, 2.0, 0] as Vec3, whip: "up" as const },
       { id: "tons_counter", sec: tTons.sec - 0.25, dof: "portrait" as DofPreset, dofTarget: [0, 3.2, 0.6] as Vec3 },
-      { id: "board_at_foot", sec: tMeans.sec, dof: "wide" as DofPreset, dofTarget: [0, 1.6, 0] as Vec3 },
+      { id: "board_at_foot", sec: tMeans.sec, dof: "wide" as DofPreset, dofTarget: [0, 1.4, 0.2] as Vec3 },
       { id: "everest_compare", sec: Math.min(totalSec - 1.6, tEverest.sec - 0.3), dof: "wide" as DofPreset, dofTarget: [0, 2.2, 0] as Vec3 },
     ];
 
@@ -398,16 +399,16 @@ export const ChessboardEverestShort: React.FC<{ hasAudio?: boolean }> = ({ hasAu
           return (
             <Sequence from={from} durationInFrames={dur} layout="none">
               <CameraRig
-                fromPos={[0.85, 1.65, 2.25]}
-                toPos={[0.35, 1.52, 1.85]}
-                fromTarget={[0, 1.05, 0]}
-                toTarget={[0, 1.08, 0]}
+                fromPos={[0.55, 1.62, 2.6]}
+                toPos={[0.25, 1.54, 2.25]}
+                fromTarget={[0, 1.08, 0]}
+                toTarget={[0, 1.1, 0]}
                 whipOut={{ dir: "right", frames: 5 }}
               />
               <StudioTable />
               <Chessboard3D highlightSquare={1} moundUpTo={1} />
-              <PhotorealPerson castId="finn" position={[-0.45, 0, -0.78]} rotationY={0.25} pose="reach" expression="curious" />
-              <PhotorealPerson castId="max" position={[0.45, 0, -0.78]} rotationY={-0.25} pose="stand" expression="smug" />
+              <PhotorealPerson castId="finn" position={[-0.32, 0, -0.78]} rotationY={0.22} pose="reach" expression="curious" />
+              <PhotorealPerson castId="max" position={[0.32, 0, -0.78]} rotationY={-0.22} pose="stand" expression="smug" />
             </Sequence>
           );
         })()}
@@ -418,16 +419,16 @@ export const ChessboardEverestShort: React.FC<{ hasAudio?: boolean }> = ({ hasAu
           return (
             <Sequence from={from} durationInFrames={dur} layout="none">
               <CameraRig
-                fromPos={[-0.15, 1.48, 0.92]}
-                toPos={[0.12, 1.38, 0.82]}
-                fromTarget={[-0.22, 0.86, -0.25]}
-                toTarget={[-0.08, 0.86, -0.25]}
-                fovFrom={36}
+                fromPos={[-0.15, 1.52, 1.02]}
+                toPos={[0.12, 1.44, 0.92]}
+                fromTarget={[-0.18, 0.88, -0.2]}
+                toTarget={[-0.06, 0.88, -0.2]}
+                fovFrom={38}
                 handheld={0.004}
               />
               <StudioTable />
               <Chessboard3D highlightSquare={4} moundUpTo={5} />
-              <PhotorealPerson castId="max" position={[0.42, 0, -0.82]} rotationY={-0.3} pose="stand" expression="smug" />
+              <PhotorealPerson castId="max" position={[0.36, 0, -0.82]} rotationY={-0.28} pose="stand" expression="smug" />
             </Sequence>
           );
         })()}
@@ -438,11 +439,11 @@ export const ChessboardEverestShort: React.FC<{ hasAudio?: boolean }> = ({ hasAu
           return (
             <Sequence from={from} durationInFrames={dur} layout="none">
               <CameraRig
-                fromPos={[-0.18, 1.32, 1.05]}
-                toPos={[0.08, 1.24, 0.92]}
-                fromTarget={[0, 0.92, -0.15]}
-                toTarget={[0, 0.92, -0.15]}
-                fovFrom={34}
+                fromPos={[-0.16, 1.38, 1.32]}
+                toPos={[0.08, 1.32, 1.18]}
+                fromTarget={[0, 0.98, -0.15]}
+                toTarget={[0, 0.98, -0.15]}
+                fovFrom={38}
               />
               <StudioTable />
               <Chessboard3D highlightSquare={10} moundUpTo={10} />
@@ -450,8 +451,8 @@ export const ChessboardEverestShort: React.FC<{ hasAudio?: boolean }> = ({ hasAu
                 fromValue={64}
                 toValue={512}
                 suffix=" GRAINS"
-                position={[0, 1.25, -0.1]}
-                fontSize={0.14}
+                position={[0, 1.07, -0.15]}
+                fontSize={0.075}
                 color="#FFFFFF"
               />
             </Sequence>
@@ -464,8 +465,8 @@ export const ChessboardEverestShort: React.FC<{ hasAudio?: boolean }> = ({ hasAu
           return (
             <Sequence from={from} durationInFrames={dur} layout="none">
               <CameraRig
-                fromPos={[-0.35, 1.5, 2.65]}
-                toPos={[0.3, 1.48, 2.45]}
+                fromPos={[-0.25, 1.52, 2.95]}
+                toPos={[0.25, 1.48, 2.75]}
                 fromTarget={[0, 1.15, 0]}
                 toTarget={[0, 1.15, 0]}
                 whipOut={{ dir: "left", frames: 5 }}
@@ -473,8 +474,8 @@ export const ChessboardEverestShort: React.FC<{ hasAudio?: boolean }> = ({ hasAu
               <StudioTable />
               <Chessboard3D highlightSquare={20} moundUpTo={16} />
               <GrainSack position={[0, 0.87, 0]} scale={0.78} />
-              <PhotorealPerson castId="finn" position={[-0.58, 0, -0.65]} rotationY={0.35} pose="stand" expression="neutral" />
-              <PhotorealPerson castId="sam" position={[0.58, 0, -0.65]} rotationY={-0.35} pose="crossed_arms" expression="curious" />
+              <PhotorealPerson castId="finn" position={[-0.36, 0, -0.62]} rotationY={0.28} pose="stand" expression="neutral" />
+              <PhotorealPerson castId="sam" position={[0.36, 0, -0.62]} rotationY={-0.28} pose="crossed_arms" expression="curious" />
             </Sequence>
           );
         })()}
@@ -485,14 +486,14 @@ export const ChessboardEverestShort: React.FC<{ hasAudio?: boolean }> = ({ hasAu
           return (
             <Sequence from={from} durationInFrames={dur} layout="none">
               <CameraRig
-                fromPos={[0.08, 1.46, 1.98]}
-                toPos={[0.02, 1.46, 1.76]}
+                fromPos={[0.08, 1.46, 2.05]}
+                toPos={[0.02, 1.46, 1.84]}
                 fromTarget={[0, 1.44, 0]}
                 toTarget={[0, 1.44, 0]}
                 fovFrom={38}
                 whipIn={{ dir: "left", frames: 5 }}
               />
-              <Chessboard3D position={[-0.45, 0.95, 0.72]} scale={0.45} highlightSquare={32} moundUpTo={18} />
+              <Chessboard3D position={[-0.26, 1.05, 0.82]} scale={0.38} highlightSquare={32} moundUpTo={18} />
               <PhotorealPerson castId="leo" position={[0.08, 0, 0]} pose="crossed_arms" expression="knowing" />
             </Sequence>
           );
@@ -504,25 +505,25 @@ export const ChessboardEverestShort: React.FC<{ hasAudio?: boolean }> = ({ hasAu
           return (
             <Sequence from={from} durationInFrames={dur} layout="none">
               <CameraRig
-                fromPos={[-0.25, 1.32, 2.55]}
-                toPos={[0.2, 1.72, 2.35]}
+                fromPos={[-0.2, 1.38, 2.85]}
+                toPos={[0.18, 1.72, 2.65]}
                 fromTarget={[0, 1.42, 0]}
-                toTarget={[0, 1.58, 0]}
+                toTarget={[0, 1.56, 0]}
                 whipOut={{ dir: "right", frames: 5 }}
               />
               <ScreenProp
-                position={[0, 1.45, -0.2]}
+                position={[0, 1.56, -0.25]}
                 topLabel={`${BRAND_NAME} SCALE`}
                 mainText="2^64"
                 mainColor="#FACC15"
                 bg="#18181B"
-                scale={1.35}
+                scale={1.2}
               />
               {Array.from({ length: 8 }).map((_, i) => {
-                const h = 0.14 * Math.pow(1.48, i);
+                const h = 0.12 * Math.pow(1.42, i);
                 return (
-                  <mesh key={i} position={[-0.48 + i * 0.14, 0.65 + h / 2, 0.25]} castShadow>
-                    <boxGeometry args={[0.09, h, 0.09]} />
+                  <mesh key={i} position={[-0.38 + i * 0.11, 0.68 + h / 2, 0.35]} castShadow>
+                    <boxGeometry args={[0.075, h, 0.075]} />
                     <meshStandardMaterial color="#FACC15" emissive="#CA8A04" emissiveIntensity={0.35} roughness={0.35} />
                   </mesh>
                 );
@@ -538,11 +539,11 @@ export const ChessboardEverestShort: React.FC<{ hasAudio?: boolean }> = ({ hasAu
           return (
             <Sequence from={from} durationInFrames={dur} layout="none">
               <CameraRig
-                fromPos={[0, 2.3, 4.2]}
-                toPos={[0.85, 3.6, 5.4]}
-                fromTarget={[0, 0.9, 0]}
+                fromPos={[0, 3.05, 4.9]}
+                toPos={[0.85, 3.8, 5.8]}
+                fromTarget={[0, 0.95, 0]}
                 toTarget={[0, 1.15, 0]}
-                fovFrom={38}
+                fovFrom={42}
                 fovTo={52}
                 whipIn={{ dir: "right", frames: 5 }}
               />
@@ -551,8 +552,8 @@ export const ChessboardEverestShort: React.FC<{ hasAudio?: boolean }> = ({ hasAu
                 fromValue={21}
                 toValue={40}
                 suffix=" SQ"
-                position={[0, 2.35, 0.8]}
-                fontSize={0.32}
+                position={[0, 1.68, 0.9]}
+                fontSize={0.28}
                 color="#FFFFFF"
               />
             </Sequence>
@@ -565,12 +566,12 @@ export const ChessboardEverestShort: React.FC<{ hasAudio?: boolean }> = ({ hasAu
           return (
             <Sequence from={from} durationInFrames={dur} layout="none">
               <CameraRig
-                fromPos={[0.6, 3.2, 5.8]}
-                toPos={[-0.8, 5.2, 8.8]}
-                fromTarget={[0, 1.8, 0]}
+                fromPos={[0.5, 3.6, 6.8]}
+                toPos={[-0.7, 5.4, 9.6]}
+                fromTarget={[0, 1.9, 0]}
                 toTarget={[0, 2.8, 0]}
                 fovFrom={52}
-                fovTo={62}
+                fovTo={60}
               />
               <StadiumWithGrain fillProgress={1} />
               <GoldenWheatMountain position={[0, 0.65, 0]} radius={2.1} height={4.8} />
@@ -578,8 +579,8 @@ export const ChessboardEverestShort: React.FC<{ hasAudio?: boolean }> = ({ hasAu
                 fromValue={41}
                 toValue={64}
                 suffix=" SQ"
-                position={[0, 4.3, 1.2]}
-                fontSize={0.46}
+                position={[0, 3.35, 1.3]}
+                fontSize={0.36}
                 color="#FDE047"
               />
             </Sequence>
@@ -592,10 +593,10 @@ export const ChessboardEverestShort: React.FC<{ hasAudio?: boolean }> = ({ hasAu
           return (
             <Sequence from={from} durationInFrames={dur} layout="none">
               <CameraRig
-                fromPos={[0, 0.55, 3.35]}
-                toPos={[0.25, 0.72, 3.75]}
-                fromTarget={[0, 2.35, -0.5]}
-                toTarget={[0, 2.75, -0.5]}
+                fromPos={[0, 0.65, 3.8]}
+                toPos={[0.25, 0.8, 4.15]}
+                fromTarget={[0, 2.1, -0.5]}
+                toTarget={[0, 2.45, -0.5]}
                 fovFrom={84}
                 whipOut={{ dir: "up", frames: 5 }}
               />
@@ -613,20 +614,20 @@ export const ChessboardEverestShort: React.FC<{ hasAudio?: boolean }> = ({ hasAu
           return (
             <Sequence from={from} durationInFrames={dur} layout="none">
               <CameraRig
-                fromPos={[0, 2.8, 6.2]}
-                toPos={[0, 3.2, 4.9]}
+                fromPos={[0, 2.9, 6.6]}
+                toPos={[0, 3.2, 5.4]}
                 fromTarget={[0, 3.2, 0]}
                 toTarget={[0, 3.2, 0]}
-                fovFrom={42}
+                fovFrom={44}
                 whipIn={{ dir: "up", frames: 5 }}
               />
               <GoldenWheatMountain position={[0, 0, -1.2]} radius={2.8} height={6.8} />
               <Counter3D
-                fromValue={100}
+                fromValue={200}
                 toValue={1200}
                 suffix="B TONS"
                 position={[0, 3.25, 0.9]}
-                fontSize={0.24}
+                fontSize={0.23}
                 color="#FFFFFF"
               />
             </Sequence>
@@ -639,11 +640,11 @@ export const ChessboardEverestShort: React.FC<{ hasAudio?: boolean }> = ({ hasAu
           return (
             <Sequence from={from} durationInFrames={dur} layout="none">
               <CameraRig
-                fromPos={[-0.6, 1.35, 3.6]}
-                toPos={[0.4, 2.9, 8.2]}
-                fromTarget={[0, 0.7, 0.6]}
-                toTarget={[0, 2.2, -0.6]}
-                fovFrom={42}
+                fromPos={[-0.5, 1.45, 4.1]}
+                toPos={[0.4, 2.95, 8.6]}
+                fromTarget={[0, 0.52, 0.95]}
+                toTarget={[0, 2.1, -0.5]}
+                fovFrom={44}
                 fovTo={50}
               />
               <GoldenWheatMountain position={[0, 0, -1.8]} radius={2.8} height={6.6} />
@@ -668,18 +669,18 @@ export const ChessboardEverestShort: React.FC<{ hasAudio?: boolean }> = ({ hasAu
               <GoldenWheatMountain position={[1.05, 0, 0]} radius={1.95} height={5.6} />
               <Text
                 position={[-1.15, 3.85, 0.5]}
-                fontSize={0.32}
+                fontSize={0.38}
                 color="#FFFFFF"
-                outlineWidth={0.02}
+                outlineWidth={0.022}
                 outlineColor={BRAND_COLORS.charcoal}
               >
                 EVEREST
               </Text>
               <Text
                 position={[1.05, 6.0, 0.5]}
-                fontSize={0.32}
+                fontSize={0.38}
                 color="#FDE047"
-                outlineWidth={0.022}
+                outlineWidth={0.024}
                 outlineColor={BRAND_COLORS.charcoal}
               >
                 64 SQUARES
