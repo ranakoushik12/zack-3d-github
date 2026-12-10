@@ -1,0 +1,26 @@
+{
+  "voice": "en-US-AndrewNeural",
+  "rate": "+4%",
+  "beats": [
+    {
+      "id": "hook",
+      "text": "If you squeezed the empty space out of every human on Earth, we'd practically vanish."
+    },
+    {
+      "id": "first_payoff",
+      "text": "You see, every atom in your body is over ninety-nine point nine percent empty space."
+    },
+    {
+      "id": "turn",
+      "text": "If you stripped that gap away, your body would shrink smaller than a grain of dust."
+    },
+    {
+      "id": "escalate",
+      "text": "And if you crushed all eight BILLION people on Earth together the same way, our entire species would fit inside one tiny sugar cube."
+    },
+    {
+      "id": "reversal",
+      "text": "But because the mass never disappears, that single sugar cube would still weigh hundreds of millions of tons."
+    }
+  ]
+}
